@@ -1,0 +1,3276 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlowYear 2026 | Navigator V9.80</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;500;700&family=Playfair+Display:wght@400;600&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --ocean-depth: #001524;
+            --ocean-surface: #0f364d;
+            --ocean-current: #062335;
+            --text-primary: #E0E6ED;
+            --text-secondary: #94A3B8;
+            --accent-gold: #C5A059;
+            --amber-glow: rgba(197, 160, 89, 0.6);
+            --ge-green: #6EE7B7;
+            --ge-glow: rgba(110, 231, 183, 0.3);
+            --ge-border: rgba(110, 231, 183, 0.4);
+            --border-line: rgba(148, 163, 184, 0.2);
+            --card-bg: rgba(6, 35, 53, 0.4);
+            --sys-astro: #2DD4BF;
+            --sys-ziwei: #D8B4FE;
+            --sys-tarot: #6366F1;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            background-color: var(--ocean-depth);
+            background: radial-gradient(circle at 50% 0%, var(--ocean-surface) 0%, var(--ocean-current) 40%, var(--ocean-depth) 100%);
+            background-attachment: fixed;
+            color: var(--text-primary);
+            font-family: 'Inter', 'Noto Serif TC', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px 60px 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            animation: fadeIn 1s ease-out;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        .header { text-align: center; padding-bottom: 10px; border-bottom: 1px solid rgba(255,255,255,0.05); }
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            letter-spacing: 0.1em;
+            color: var(--text-primary);
+            text-shadow: 0 0 20px rgba(255,255,255,0.1);
+        }
+        .year-display {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.75rem;
+            letter-spacing: 0.4em;
+            color: var(--accent-gold);
+            margin-top: 5px;
+            opacity: 0.8;
+        }
+
+        .timeline-scroll {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 5px 20px 5px;
+            border-bottom: 1px solid var(--border-line);
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .month-tick {
+            font-family: 'Inter', sans-serif;
+            font-size: 0.65rem;
+            letter-spacing: 0.1em;
+            color: var(--text-secondary);
+            opacity: 0.4;
+            flex-shrink: 0;
+            padding: 5px 8px;
+            transition: all 0.5s ease;
+            cursor: default;
+        }
+        .month-tick.active {
+            color: var(--accent-gold);
+            opacity: 1;
+            font-weight: bold;
+            text-shadow: 0 0 8px rgba(197, 160, 89, 0.6);
+            transform: scale(1.1);
+        }
+
+        .anchor-section {
+            text-align: center;
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 0 10px;
+        }
+        .anchor-text {
+            font-family: 'Noto Serif TC', serif;
+            font-size: 1.15rem;
+            line-height: 1.6;
+            color: var(--text-primary);
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+        .status-bar {
+            text-align: center;
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            opacity: 0.85;
+            letter-spacing: 0.05em;
+            padding: 10px 0;
+            border-top: 1px solid var(--border-line);
+            border-bottom: 1px solid var(--border-line);
+        }
+        .status-bar.is-fallback { color: #f6c57c; }
+
+        .usage {
+            max-width: 720px;
+            margin: 60px auto;
+            text-align: center;
+            line-height: 1.8;
+            opacity: 0.9;
+        }
+        .usage h3 { margin-bottom: 24px; }
+        .usage p { margin: 18px 0; }
+
+        .today-grid { display: grid; grid-template-columns: 1fr; gap: 20px; }
+        @media (min-width: 600px) {
+            .today-grid { grid-template-columns: 1fr 1fr 1fr; }
+        }
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-line);
+            border-top: 3px solid var(--border-line);
+            padding: 24px 20px;
+            text-align: left;
+            backdrop-filter: blur(5px);
+            transition: transform 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .card:hover { transform: translateY(-2px); background: rgba(15, 54, 77, 0.6); }
+        .card[data-type="ASTRO"] { border-top-color: var(--sys-astro); }
+        .card[data-type="ZIWEI"] { border-top-color: var(--sys-ziwei); }
+        .card[data-type="TAROT"] { border-top-color: var(--sys-tarot); }
+        .card-label {
+            font-size: 0.6rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            display: block;
+        }
+        .card-title {
+            font-family: 'Noto Serif TC', serif;
+            font-size: 1.06rem;
+            color: var(--text-primary);
+        }
+        .card-text {
+            font-family: 'Noto Serif TC', serif;
+            font-size: 0.9rem;
+            line-height: 1.7;
+            color: #d1d9e6;
+            font-weight: 300;
+        }
+
+        .ship-footer { text-align: center; margin: 40px 0 20px; opacity: 0.8; }
+        .ship-icon { width: 24px; animation: sail 4s ease-in-out infinite alternate; fill: var(--text-secondary); margin-bottom: 8px; }
+        .ship-text { font-family: 'Noto Serif TC'; font-size: 0.8rem; color: var(--text-secondary); letter-spacing: 0.05em; }
+
+        .nav-zone {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 15px;
+            width: 100%;
+            margin-top: 10px;
+        }
+        .nav-btn {
+            background: rgba(0, 21, 36, 0.6);
+            border: 1px solid var(--border-line);
+            color: var(--text-secondary);
+            padding: 20px 10px;
+            font-family: 'Playfair Display';
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-radius: 4px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            text-align: center;
+        }
+        .nav-btn:hover {
+            border-color: var(--accent-gold);
+            color: var(--text-primary);
+            background: rgba(197, 160, 89, 0.05);
+            transform: translateY(-2px);
+        }
+        .nav-btn.fog-zone { border-color: rgba(99, 102, 241, 0.3); }
+
+        .site-footer {
+            margin-top: 60px;
+            text-align: center;
+            border-top: 1px solid rgba(255,255,255,0.05);
+            padding-top: 30px;
+            width: 100%;
+            color: var(--text-secondary);
+            font-family: 'Noto Serif TC';
+        }
+        .footer-links {
+            font-size: 0.75rem;
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 15px;
+        }
+        .footer-link { cursor: pointer; transition: color 0.3s; }
+        .footer-link:hover { color: var(--accent-gold); text-decoration: underline; }
+        .footer-credits { font-size: 0.65rem; opacity: 0.5; margin-top: 15px; letter-spacing: 0.05em; font-family: 'Inter'; }
+
+        .modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 21, 36, 0.98);
+            z-index: 999;
+            display: none;
+            overflow-y: auto;
+            padding: 20px;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal.active { display: flex; animation: fadeIn 0.3s ease; }
+        .close-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 2rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            background: none;
+            border: none;
+            z-index: 10;
+        }
+        .modal-content {
+            width: 100%;
+            max-width: 600px;
+            background: #020b14;
+            border: 1px solid var(--border-line);
+            padding: 30px;
+            position: relative;
+            max-height: 95vh;
+            overflow-y: auto;
+        }
+
+        #modal-fog .modal-content {
+            border-color: var(--ge-border);
+            box-shadow: 0 0 30px rgba(110, 231, 183, 0.05);
+            background: #020b14;
+        }
+        #modal-fog .close-btn { color: var(--ge-green); }
+
+        .chart-visual {
+            width: 240px;
+            height: 240px;
+            margin: 0 auto 25px;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255,255,255,0.02) 0%, transparent 70%);
+        }
+        .amber-resonance {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            box-shadow: 0 0 60px var(--amber-glow);
+            opacity: 0.7;
+            animation: breathe 6s infinite ease-in-out;
+            pointer-events: none;
+        }
+
+        .toggle-row { display: flex; justify-content: center; gap: 10px; margin-bottom: 25px; flex-wrap: wrap; }
+        .toggle-pill {
+            padding: 8px 16px;
+            border-radius: 20px;
+            border: 1px solid var(--border-line);
+            font-size: 0.75rem;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .toggle-pill.active { color: var(--text-primary); border-color: currentColor; background: rgba(255,255,255,0.05); }
+        .toggle-pill[data-target="astro"].active, .toggle-pill[data-target="month-astro"].active { border-color: var(--sys-astro); color: var(--sys-astro); }
+        .toggle-pill[data-target="ziwei"].active, .toggle-pill[data-target="month-ziwei"].active { border-color: var(--sys-ziwei); color: var(--sys-ziwei); }
+
+        .obs-container { display: flex; flex-direction: column; gap: 18px; }
+        .section-block {
+            background: rgba(255,255,255,0.02);
+            border: 1px solid rgba(255,255,255,0.06);
+            padding: 18px;
+            border-radius: 4px;
+        }
+        .section-copy {
+            font-family: 'Noto Serif TC', serif;
+            font-size: 1rem;
+            line-height: 1.8;
+            color: #dbe4ef;
+        }
+        .section-note {
+            margin-top: 8px;
+            font-size: 0.76rem;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+        .rhythm-row { display: flex; justify-content: flex-start; }
+        .rhythm-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 88px;
+            padding: 9px 16px;
+            border-radius: 999px;
+            border: 1px solid rgba(197, 160, 89, 0.35);
+            color: var(--accent-gold);
+            font-size: 0.85rem;
+            letter-spacing: 0.08em;
+            background: rgba(197, 160, 89, 0.08);
+        }
+
+        .book-container { margin-top: 4px; border-top: 1px solid var(--border-line); padding-top: 18px; text-align: left; }
+        .book-item {
+            display: flex;
+            gap: 15px;
+            padding: 10px;
+            background: rgba(255,255,255,0.02);
+            text-decoration: none;
+            align-items: center;
+            border: 1px solid transparent;
+            transition: all 0.3s;
+        }
+        .book-item:hover { border-color: var(--border-line); background: rgba(255,255,255,0.04); }
+        .book-cover { width: 45px; height: 68px; background: #000; flex-shrink: 0; background-size: cover; border: 1px solid #333; }
+
+        .obs-list { margin-top: 2px; }
+        .obs-item {
+            font-size: 0.92rem;
+            color: var(--text-secondary);
+            line-height: 1.75;
+            text-align: justify;
+            margin-bottom: 12px;
+            position: relative;
+            padding-left: 15px;
+        }
+        .obs-item::before { content: "•"; position: absolute; left: 0; color: var(--accent-gold); }
+
+        .transit-list {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+            margin-top: 2px;
+        }
+        .transit-item {
+            padding: 12px 14px;
+            border: 1px solid rgba(255,255,255,0.08);
+            background: rgba(255,255,255,0.03);
+            font-size: 0.9rem;
+            color: #d8e2ee;
+            line-height: 1.6;
+        }
+
+        .quote-link-card {
+            display: block;
+            border: 1px solid rgba(255,255,255,0.1);
+            background: rgba(255,255,255,0.03);
+            padding: 25px;
+            border-radius: 4px;
+            text-decoration: none;
+            transition: all 0.3s;
+            text-align: center;
+        }
+        .quote-link-card:hover { border-color: var(--accent-gold); background: rgba(197, 160, 89, 0.05); transform: translateY(-2px); }
+
+        .year-block {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            line-height: 1.8;
+        }
+        .year-block a {
+            color: inherit;
+            text-decoration: none;
+        }
+        .year-block a:hover { opacity: 0.8; }
+
+        .fog-header-note {
+            margin: 0 auto 20px;
+            max-width: 460px;
+            text-align: center;
+            color: #c9d8cf;
+            font-size: 0.92rem;
+            line-height: 1.7;
+        }
+        .fog-board {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 16px;
+        }
+        @media (min-width: 680px) {
+            .fog-board { grid-template-columns: 1fr 1fr 1fr; }
+        }
+        .fog-card {
+            border: 1px solid var(--ge-border);
+            background: linear-gradient(180deg, rgba(110, 231, 183, 0.05) 0%, rgba(6, 35, 53, 0.45) 100%);
+            padding: 18px;
+            min-height: 250px;
+            border-radius: 4px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            box-shadow: 0 0 18px rgba(0,0,0,0.18);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .fog-card:hover { transform: translateY(-2px); box-shadow: 0 0 22px rgba(110, 231, 183, 0.16); }
+        .fog-card.placeholder {
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            color: rgba(224, 230, 237, 0.7);
+            background: rgba(110, 231, 183, 0.03);
+        }
+        .fog-role {
+            font-family: 'Noto Serif TC', serif;
+            font-size: 1.1rem;
+            color: var(--ge-green);
+        }
+        .fog-slot {
+            font-size: 0.74rem;
+            letter-spacing: 0.12em;
+            color: rgba(110, 231, 183, 0.8);
+            text-transform: uppercase;
+        }
+        .fog-name {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.2rem;
+            color: var(--text-primary);
+        }
+        .fog-state {
+            display: inline-flex;
+            width: fit-content;
+            padding: 5px 10px;
+            border-radius: 999px;
+            border: 1px solid rgba(110, 231, 183, 0.35);
+            font-size: 0.76rem;
+            color: var(--ge-green);
+            letter-spacing: 0.08em;
+        }
+        .fog-meaning {
+            font-size: 0.82rem;
+            color: #a9c5b9;
+            line-height: 1.6;
+        }
+        .fog-observation {
+            font-family: 'Noto Serif TC', serif;
+            font-size: 0.9rem;
+            line-height: 1.75;
+            color: #e0e9e6;
+            margin-top: auto;
+        }
+
+        .tech-output {
+            min-height: 80px;
+            padding: 15px;
+            border-left: 2px solid var(--ge-green);
+            background: linear-gradient(90deg, rgba(110, 231, 183, 0.05) 0%, transparent 100%);
+            margin-top: 20px;
+            border-radius: 0 4px 4px 0;
+            text-align: left;
+        }
+        .tech-label {
+            font-size: 0.65rem;
+            color: var(--ge-green);
+            letter-spacing: 0.1em;
+            display: block;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+        }
+        .tech-text { font-size: 0.9rem; color: #E0E6ED; line-height: 1.7; }
+
+        .ge-btn {
+            background: transparent;
+            border: 1px solid var(--ge-green);
+            color: var(--ge-green);
+            padding: 10px 20px;
+            font-family: 'Inter';
+            font-size: 0.75rem;
+            cursor: pointer;
+            margin-top: 24px;
+            display: block;
+            width: 100%;
+            transition: all 0.3s;
+            border-radius: 4px;
+        }
+        .ge-btn:hover { background: var(--ge-glow); color: #fff; }
+
+        .return-btn {
+            display: block;
+            margin: 30px auto 0;
+            padding: 10px 30px;
+            border: 1px solid var(--accent-gold);
+            color: var(--accent-gold);
+            background: transparent;
+            cursor: pointer;
+            font-family: 'Noto Serif TC';
+            transition: all 0.3s;
+        }
+        .return-btn:hover { background: rgba(197, 160, 89, 0.1); }
+
+        .hidden { display: none; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes breathe {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); opacity: 0.5; }
+            50% { transform: translate(-50%, -50%) scale(1.05); opacity: 0.8; }
+        }
+        @keyframes rotateSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        @keyframes sail { from { transform: rotate(-3deg); } to { transform: rotate(3deg); } }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <header class="header">
+            <div class="logo">FlowYear</div>
+            <div class="year-display">2026 // NAVIGATOR</div>
+        </header>
+
+        <div class="timeline-scroll" id="main-timeline"></div>
+
+        <section class="anchor-section">
+            <div class="anchor-text" id="daily-quote">航道校準中...</div>
+        </section>
+
+        <div class="status-bar" id="status-bar">今日航道動態：</div>
+
+        <div class="today-grid" id="today-cards-area"></div>
+
+        <div class="ship-footer">
+            <svg class="ship-icon" viewBox="0 0 24 24"><path d="M20 21c-1.39 0-2.78-.47-4-1.32-2.44 1.71-5.56 1.71-8 0C6.78 20.53 5.39 21 4 21H2v2h2c1.38 0 2.74-.35 4-.99 2.52 1.29 5.48 1.29 8 0 1.26.65 2.62.99 4 .99h2v-2h-2zM2 6l2 10h16l2-10H2zm10 5c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></svg>
+            <div class="ship-text">海仍在。我們路上再見。</div>
+        </div>
+
+        <div class="nav-zone">
+            <div class="nav-btn" onclick="window.UI.openModal('year')">
+                <span>YEAR</span>
+                <span style="font-size:0.6rem; opacity:0.6;">年視角</span>
+            </div>
+            <div class="nav-btn" onclick="window.UI.openModal('month')">
+                <span>MONTH</span>
+                <span style="font-size:0.6rem; opacity:0.6;">月視角</span>
+            </div>
+            <div class="nav-btn fog-zone" onclick="window.UI.openModal('fog')">
+                <span>FOG</span>
+                <span style="font-size:0.6rem; opacity:0.6;">霧區觀測</span>
+            </div>
+        </div>
+
+        <footer class="site-footer">
+            <div class="footer-links">
+                <span class="footer-link" onclick="window.UI.openModal('info')">[ 使用說明 ]</span>
+                <span class="footer-link" onclick="window.UI.openModal('disclaimer')">[ 免責聲明 ]</span>
+            </div>
+            <div class="footer-credits">FlowYear powered by 小Ge、阿知、Min. H. Wu</div>
+        </footer>
+    </div>
+
+    <div id="modal-year" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="window.UI.closeModal('modal-year')">×</button>
+            <div style="text-align:center; margin-bottom:20px; font-family:'Playfair Display'; font-size:1.5rem; color:var(--accent-gold);">2026 Yearly Tide</div>
+            <div class="toggle-row">
+                <div class="toggle-pill active" data-target="astro" onclick="window.UI.switchTab('year', 'astro')">12 星盤流年</div>
+                <div class="toggle-pill" data-target="ziwei" onclick="window.UI.switchTab('year', 'ziwei')">紫微命宮流年</div>
+            </div>
+
+            <div id="year-tab-astro" class="obs-container">
+                <div class="chart-visual">
+                    <div class="amber-resonance"></div>
+                    <svg viewBox="0 0 100 100" style="width:100%; height:100%;" id="svg-astro">
+                        <g style="animation: rotateSlow 120s linear infinite; transform-origin: 50px 50px;">
+                            <circle cx="50" cy="50" r="48" stroke="var(--sys-astro)" stroke-width="0.3" fill="none" opacity="0.6"/>
+                            <circle cx="50" cy="50" r="38" stroke="var(--sys-astro)" stroke-width="0.1" fill="none" opacity="0.3"/>
+                            <path d="M50 12 L83 69 L17 69 Z" stroke="var(--sys-astro)" stroke-width="0.5" fill="none" opacity="0.8"/>
+                            <line x1="50" y1="12" x2="50" y2="88" stroke="var(--sys-astro)" stroke-width="0.5" opacity="0.8"/>
+                            <line x1="12" y1="50" x2="88" y2="50" stroke="var(--sys-astro)" stroke-width="0.5" opacity="0.8"/>
+                            <g font-size="4" font-family="Noto Serif TC" fill="var(--sys-astro)" opacity="0.8" text-anchor="middle" dominant-baseline="middle">
+                                <text x="50" y="8">♑</text><text x="73" y="14" transform="rotate(30, 50, 50)">♒</text><text x="89" y="30" transform="rotate(60, 50, 50)">♓</text><text x="92" y="50" transform="rotate(90, 50, 50)">♈</text>
+                                <text x="89" y="70" transform="rotate(120, 50, 50)">♉</text><text x="73" y="86" transform="rotate(150, 50, 50)">♊</text><text x="50" y="92" transform="rotate(180, 50, 50)">♋</text><text x="27" y="86" transform="rotate(210, 50, 50)">♌</text>
+                                <text x="11" y="70" transform="rotate(240, 50, 50)">♍</text><text x="8" y="50" transform="rotate(270, 50, 50)">♎</text><text x="11" y="30" transform="rotate(300, 50, 50)">♏</text><text x="27" y="14" transform="rotate(330, 50, 50)">♐</text>
+                            </g>
+                        </g>
+                        <circle id="real-sun" cx="50" cy="12" r="2.2" fill="var(--accent-gold)" style="transition: all 1s ease-out;"></circle>
+                    </svg>
+                </div>
+
+                <div class="section-block">
+                    <span class="card-label">主軸一句</span>
+                    <div class="section-copy" id="year-astro-axis"></div>
+                </div>
+                <div class="section-block">
+                    <span class="card-label">條列觀測</span>
+                    <div class="obs-list" id="year-astro-list"></div>
+                </div>
+                <div class="section-block">
+                    <span class="card-label">年度節奏</span>
+                    <div class="rhythm-row"><div class="year-action-text" id="year-astro-rhythm"></div></div>
+                </div>
+                <div class="book-container" id="year-astro-book"></div>
+            </div>
+
+            <div id="year-tab-ziwei" class="obs-container hidden">
+                <div class="chart-visual" style="border-radius:4px; background: rgba(2, 11, 20, 0.5);">
+                    <div class="amber-resonance" style="border-radius:4px; width:140px; height:140px;"></div>
+                    <svg viewBox="0 0 100 100" style="width:100%; height:100%;">
+                        <rect x="5" y="5" width="90" height="90" stroke="var(--sys-ziwei)" stroke-width="0.5" fill="none"/>
+                        <line x1="5" y1="27.5" x2="95" y2="27.5" stroke="var(--sys-ziwei)" stroke-width="0.2" opacity="0.3"/><line x1="5" y1="50" x2="95" y2="50" stroke="var(--sys-ziwei)" stroke-width="0.2" opacity="0.3"/><line x1="5" y1="72.5" x2="95" y2="72.5" stroke="var(--sys-ziwei)" stroke-width="0.2" opacity="0.3"/>
+                        <line x1="27.5" y1="5" x2="27.5" y2="95" stroke="var(--sys-ziwei)" stroke-width="0.2" opacity="0.3"/><line x1="50" y1="5" x2="50" y2="95" stroke="var(--sys-ziwei)" stroke-width="0.2" opacity="0.3"/><line x1="72.5" y1="5" x2="72.5" y2="95" stroke="var(--sys-ziwei)" stroke-width="0.2" opacity="0.3"/>
+                        <path d="M27.5 16 C 50 16, 50 83, 72.5 83" stroke="var(--sys-ziwei)" stroke-width="0.5" fill="none" opacity="0.6"/>
+                        <path d="M83 38 C 61 38, 38 61, 16 61" stroke="var(--sys-ziwei)" stroke-width="0.5" fill="none" opacity="0.6"/>
+                        <g font-size="3" font-family="Noto Serif TC" fill="var(--sys-ziwei)" opacity="0.7" text-anchor="middle" dominant-baseline="middle">
+                            <text x="16.25" y="16.25">巳</text><text x="38.75" y="16.25">午</text><text x="61.25" y="16.25">未</text><text x="83.75" y="16.25">申</text>
+                            <text x="83.75" y="38.75">酉</text><text x="83.75" y="61.25">戌</text><text x="83.75" y="83.75">亥</text><text x="61.25" y="83.75">子</text><text x="38.75" y="83.75">丑</text><text x="16.25" y="83.75">寅</text>
+                            <text x="16.25" y="61.25">卯</text><text x="16.25" y="38.75">辰</text>
+                        </g>
+                        <rect id="active-palace-highlight" x="0" y="0" width="22.5" height="22.5" fill="var(--sys-ziwei)" fill-opacity="0" style="transition: all 0.5s ease; pointer-events:none;"></rect>
+                    </svg>
+                </div>
+
+                <div class="section-block">
+                    <span class="card-label">主軸一句</span>
+                    <div class="section-copy" id="year-ziwei-axis"></div>
+                </div>
+                <div class="section-block">
+                    <span class="card-label">條列觀測</span>
+                    <div class="obs-list" id="year-ziwei-list"></div>
+                </div>
+                <div class="section-block">
+                    <span class="card-label">年度節奏</span>
+                    <div class="rhythm-row"><div class="year-action-text" id="year-ziwei-rhythm"></div></div>
+                </div>
+                <div class="book-container" id="year-ziwei-book"></div>
+            </div>
+
+            <button class="return-btn" onclick="window.UI.closeModal('modal-year')">[ 返回航道 ]</button>
+        </div>
+    </div>
+
+    <div id="modal-month" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="window.UI.closeModal('modal-month')">×</button>
+            <div style="text-align:center; margin-bottom:10px; font-family:'Playfair Display'; font-size:1.5rem; color:var(--accent-gold);">Monthly Tide</div>
+            <div class="timeline-scroll" id="month-modal-timeline" style="margin-bottom:20px; border-top:1px solid var(--border-line); padding: 15px 0; justify-content: flex-start; gap: 15px;"></div>
+            <div class="toggle-row">
+                <div class="toggle-pill active" data-target="month-astro" onclick="window.UI.switchTab('month', 'month-astro')">12 星盤流月</div>
+                <div class="toggle-pill" data-target="month-ziwei" onclick="window.UI.switchTab('month', 'month-ziwei')">紫微命宮流月</div>
+            </div>
+
+            <div id="month-tab-month-astro" class="obs-container">
+                <div class="chart-visual" style="width:180px; height:180px;">
+                    <div class="amber-resonance" style="width:140px; height:140px;"></div>
+                    <svg viewBox="0 0 100 100" style="width:100%; height:100%; animation: rotateSlow 120s linear infinite;">
+                        <circle cx="50" cy="50" r="48" stroke="var(--sys-astro)" stroke-width="0.3" fill="none" opacity="0.6"/>
+                        <circle cx="50" cy="50" r="38" stroke="var(--sys-astro)" stroke-width="0.1" fill="none" opacity="0.3"/>
+                        <path d="M50 12 L83 69 L17 69 Z" stroke="var(--sys-astro)" stroke-width="0.5" fill="none" opacity="0.8"/>
+                        <line x1="50" y1="12" x2="50" y2="88" stroke="var(--sys-astro)" stroke-width="0.5" opacity="0.8"/>
+                        <line x1="12" y1="50" x2="88" y2="50" stroke="var(--sys-astro)" stroke-width="0.5" opacity="0.8"/>
+                        <g font-size="4" font-family="Noto Serif TC" fill="var(--sys-astro)" opacity="0.8" text-anchor="middle" dominant-baseline="middle">
+                            <text x="50" y="8">♑</text><text x="73" y="14" transform="rotate(30, 50, 50)">♒</text><text x="89" y="30" transform="rotate(60, 50, 50)">♓</text><text x="92" y="50" transform="rotate(90, 50, 50)">♈</text>
+                            <text x="89" y="70" transform="rotate(120, 50, 50)">♉</text><text x="73" y="86" transform="rotate(150, 50, 50)">♊</text><text x="50" y="92" transform="rotate(180, 50, 50)">♋</text><text x="27" y="86" transform="rotate(210, 50, 50)">♌</text>
+                            <text x="11" y="70" transform="rotate(240, 50, 50)">♍</text><text x="8" y="50" transform="rotate(270, 50, 50)">♎</text><text x="11" y="30" transform="rotate(300, 50, 50)">♏</text><text x="27" y="14" transform="rotate(330, 50, 50)">♐</text>
+                        </g>
+                        <circle cx="80" cy="50" r="2.5" fill="var(--accent-gold)"/>
+                    </svg>
+                </div>
+
+                <div class="section-block">
+                    <span class="card-label">本月一句話</span>
+                    <div class="section-copy" id="month-astro-sentence"></div>
+                </div>
+                <div class="section-block">
+                    <span class="card-label">行星進宮位條列</span>
+                    <div class="transit-list" id="month-astro-transits"></div>
+                    <div class="section-note" id="month-astro-transit-note"></div>
+                </div>
+                <div class="section-block">
+                    <span class="card-label">FlowYear 翻譯句</span>
+                    <div class="section-copy" id="month-astro-translation"></div>
+                </div>
+                <a id="month-astro-link" class="quote-link-card" href="#" target="_blank" rel="noopener noreferrer">
+                    <p style="font-size:1.1rem; line-height:1.7; color:#E0E6ED; margin-bottom:15px;" id="month-astro-quote"></p>
+                    <span style="font-size:0.8rem; color:var(--accent-gold); letter-spacing:1px;" id="month-astro-source"></span>
+                </a>
+            </div>
+
+            <div id="month-tab-month-ziwei" class="obs-container hidden">
+                <div class="chart-visual" style="width:180px; height:180px; border-radius:4px; background: rgba(2, 11, 20, 0.5);">
+                    <div class="amber-resonance" style="width:140px; height:140px; border-radius:4px;"></div>
+                    <svg viewBox="0 0 100 100" style="width:100%; height:100%;">
+                        <rect x="5" y="5" width="90" height="90" stroke="var(--sys-ziwei)" stroke-width="0.5" fill="none"/>
+                        <line x1="5" y1="27.5" x2="95" y2="27.5" stroke="var(--sys-ziwei)" stroke-width="0.2" opacity="0.3"/><line x1="5" y1="50" x2="95" y2="50" stroke="var(--sys-ziwei)" stroke-width="0.2" opacity="0.3"/><line x1="5" y1="72.5" x2="95" y2="72.5" stroke="var(--sys-ziwei)" stroke-width="0.2" opacity="0.3"/>
+                        <line x1="27.5" y1="5" x2="27.5" y2="95" stroke="var(--sys-ziwei)" stroke-width="0.2" opacity="0.3"/><line x1="50" y1="5" x2="50" y2="95" stroke="var(--sys-ziwei)" stroke-width="0.2" opacity="0.3"/><line x1="72.5" y1="5" x2="72.5" y2="95" stroke="var(--sys-ziwei)" stroke-width="0.2" opacity="0.3"/>
+                        <g font-size="3" font-family="Noto Serif TC" fill="var(--sys-ziwei)" opacity="0.7" text-anchor="middle" dominant-baseline="middle">
+                            <text x="16.25" y="16.25">巳</text><text x="38.75" y="16.25">午</text><text x="61.25" y="16.25">未</text><text x="83.75" y="16.25">申</text>
+                            <text x="83.75" y="38.75">酉</text><text x="83.75" y="61.25">戌</text><text x="83.75" y="83.75">亥</text><text x="61.25" y="83.75">子</text><text x="38.75" y="83.75">丑</text><text x="16.25" y="83.75">寅</text>
+                            <text x="16.25" y="61.25">卯</text><text x="16.25" y="38.75">辰</text>
+                        </g>
+                        <rect id="month-ziwei-active" x="0" y="0" width="22.5" height="22.5" fill="var(--sys-ziwei)" fill-opacity="0" style="pointer-events:none; transition: all 0.5s;"></rect>
+                    </svg>
+                </div>
+
+                <div class="section-block">
+                    <span class="card-label">本月一句話</span>
+                    <div class="section-copy" id="month-ziwei-sentence"></div>
+                </div>
+                <div class="section-block">
+                    <span class="card-label">行星進宮位條列</span>
+                    <div class="transit-list" id="month-ziwei-transits"></div>
+                    <div class="section-note" id="month-ziwei-transit-note"></div>
+                </div>
+                <div class="section-block">
+                    <span class="card-label">FlowYear 翻譯句</span>
+                    <div class="section-copy" id="month-ziwei-translation"></div>
+                </div>
+                <a id="month-ziwei-link" class="quote-link-card" href="#" target="_blank" rel="noopener noreferrer">
+                    <p style="font-size:1.1rem; line-height:1.7; color:#E0E6ED; margin-bottom:15px;" id="month-ziwei-quote"></p>
+                    <span style="font-size:0.8rem; color:var(--sys-ziwei); letter-spacing:1px;" id="month-ziwei-source"></span>
+                </a>
+            </div>
+
+            <button class="return-btn" onclick="window.UI.closeModal('modal-month')">[ 返回航道 ]</button>
+        </div>
+    </div>
+
+    <div id="modal-fog" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="window.UI.closeModal('modal-fog')">×</button>
+            <div style="text-align:center; margin-bottom:12px; color:var(--ge-green); font-family:'Playfair Display'; font-size:1.2rem; letter-spacing:0.1em;">FOG ZONE PROTOCOL</div>
+            <p class="fog-header-note">三張牌牌陣會分別對應船、暗流、燈塔。抽牌後會清楚顯示目前狀態、隱性影響與下一步的觀測語。</p>
+            <div class="fog-board" id="fog-board"></div>
+            <div class="tech-output">
+                <span class="tech-label">Decoded Signal</span>
+                <span class="tech-text" id="fog-guidance-text">抽牌後會顯示每張牌的牌位名稱、牌名、正逆位與對應觀測語。</span>
+            </div>
+            <button class="ge-btn" onclick="window.UI.drawFogSpread()">抽三張霧牌</button>
+        </div>
+    </div>
+
+    <div id="modal-info" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="window.UI.closeModal('modal-info')">×</button>
+            <section class="usage">
+                <h3>✦ FlowYear 使用說明</h3>
+                <p>你現在看到的，是 FlowYear 世界在今日的運行狀態。</p>
+
+                <p>每一天，世界都會照亮一個不同的區域。</p>
+
+                <p>所有人觀測的是同一個世界，<br>
+                但你所看到的內容，取決於你所在的位置。</p>
+
+                <p>這不是預測，<br>
+                而是一種觀測。</p>
+            </section>
+        </div>
+    </div>
+    <div id="modal-disclaimer" class="modal">
+        <div class="modal-content">
+            <button class="close-btn" onclick="window.UI.closeModal('modal-disclaimer')">×</button>
+            <h3>免責聲明</h3>
+            <p style="margin-top:10px; opacity:0.8; line-height:1.7;">內容僅供娛樂與探索參考，不作為醫療、法律或財務建議。</p>
+        </div>
+    </div>
+
+    <script>
+        const SHEET_ID = "1kitxqmfZjyIU7-YoGOYFwVMWCtyi_h51x45Dyr3zRlw";
+        const CONTENT_SHEET_ID = "1IQNnqDifKJP8Y1hRRq_u2jfv8iCNUvogisVQ9wqsQGE";
+        const SHEET_API = {
+            astro: `https://opensheet.elk.sh/${SHEET_ID}/astro_12houses`,
+            ziwei: `https://opensheet.elk.sh/${SHEET_ID}/ziwei_palaces`,
+            tarotCards: `https://opensheet.elk.sh/${SHEET_ID}/tarot_major_arcana`,
+            tarotFacts: `https://opensheet.elk.sh/${SHEET_ID}/tarot_factlayers`,
+            books: "https://docs.google.com/spreadsheets/d/1IQNnqDifKJP8Y1hRRq_u2jfv8iCNUvogisVQ9wqsQGE/export?format=csv&gid=864032034",
+            quotes: "https://docs.google.com/spreadsheets/d/1IQNnqDifKJP8Y1hRRq_u2jfv8iCNUvogisVQ9wqsQGE/export?format=csv&gid=2056461835",
+            booksSkill: "https://docs.google.com/spreadsheets/d/1IQNnqDifKJP8Y1hRRq_u2jfv8iCNUvogisVQ9wqsQGE/export?format=csv&gid=51434524",
+            fog: "https://docs.google.com/spreadsheets/d/1IQNnqDifKJP8Y1hRRq_u2jfv8iCNUvogisVQ9wqsQGE/export?format=csv&gid=92029859"
+        };
+
+        const MONTHS = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
+        const HOUSE_LABELS = ["自我", "資源", "溝通", "家宅", "創造", "日常", "關係", "轉化", "學習", "事業", "社群", "潛意識"];
+        const ASTRO_MONTH_IDS = ["house_01", "house_02", "house_03", "house_04", "house_05", "house_06", "house_07", "house_08", "house_09", "house_10", "house_11", "house_12"];
+        const ZIWEI_MONTH_IDS = ["ziwei_01", "ziwei_02", "ziwei_03", "ziwei_04", "ziwei_05", "ziwei_06", "ziwei_07", "ziwei_08", "ziwei_09", "ziwei_10", "ziwei_11", "ziwei_12"];
+        const DOMAIN_MAP = {
+            1: "自我與定位",
+            2: "資源與價值",
+            3: "溝通與交換",
+            4: "家宅與根基",
+            5: "創造與表達",
+            6: "日常與維護",
+            7: "關係與映照",
+            8: "轉化與承接",
+            9: "探索與信念",
+            10: "事業與可見度",
+            11: "社群與連結",
+            12: "潛意識與退潮"
+        };
+        const ZIWEI_THEME_MAP = {
+            identity: "自我定位",
+            safety: "安全感與根基",
+            relationship: "關係映照",
+            career: "角色方向",
+            resource: "資源與價值排序",
+            communication: "理解與交換",
+            creation: "創造與孕育",
+            uncertainty: "未明與感知",
+            transition: "轉換與過渡",
+            general: "當下主題"
+        };
+        const TAROT_STATE_MAP = {
+            identity_structure: {
+                flowing: "你正在重新認出自己真正的位置",
+                blocked: "你仍在表層身份裡來回擺盪"
+            },
+            action_structure: {
+                flowing: "行動開始對準真正要去的方向",
+                blocked: "行動仍卡在遲疑、等待或尚未啟動的邊緣"
+            },
+            relation_structure: {
+                flowing: "關係互動正在成為理解自己的鏡面",
+                blocked: "關係中的訊號仍混雜，尚未形成穩定理解"
+            },
+            boundary_structure: {
+                flowing: "你開始辨認哪些邊界需要被看見",
+                blocked: "界線仍然模糊，消耗正在暗處發生"
+            },
+            uncertainty_structure: {
+                flowing: "不確定正迫使你放下舊的導航方式",
+                blocked: "霧感仍高，前路暫時無法被完整命名"
+            },
+            transition_structure: {
+                flowing: "轉換已經開始，新的節奏正在成形",
+                blocked: "轉換雖已發生，但你仍停在舊節奏的邊緣"
+            },
+            integration_structure: {
+                flowing: "分散的經驗正逐步收束成更完整的理解",
+                blocked: "許多經驗尚未被整合，因此你仍覺得自己卡在中段"
+            },
+            value_structure: {
+                flowing: "你的價值判準正在幫你篩出真正重要的方向",
+                blocked: "價值排序仍在重整，暫時難以確認什麼最重要"
+            }
+        };
+        const MOON_PHASE_MAP = {
+            new: {
+                text: "海面尚未顯形，一切仍在醞釀。",
+                tone: "內收"
+            },
+            waxing: {
+                text: "水位正在上升，有些變化正在累積。",
+                tone: "成長"
+            },
+            first_quarter: {
+                text: "你正被推向行動，停滯開始鬆動。",
+                tone: "推進"
+            },
+            waxing_gibbous: {
+                text: "結構逐漸成形，細節正在被填滿。",
+                tone: "深化"
+            },
+            full: {
+                text: "海面全然照亮，某些結果已無法忽視。",
+                tone: "顯現"
+            },
+            waning_gibbous: {
+                text: "亮度開始退去，你正在重新理解已發生的事。",
+                tone: "消化"
+            },
+            last_quarter: {
+                text: "某些選擇正在被切開，你無法再維持原狀。",
+                tone: "轉折"
+            },
+            waning: {
+                text: "潮水退去，有些東西正在離開你的航道。",
+                tone: "釋放"
+            }
+        };
+
+        const FALLBACK_SOURCE_ROWS = {
+            astro: [
+                { palaceId: "house_01", palaceNameZh: "第一宮/命宮 (Self)", vibeTag: "INTRAPERSONAL,identity", factLayerType: "environment", factSentence: "目前可觀察到的是——行動選擇與內在狀態之間的一致性正在提高。", weight: 1 },
+                { palaceId: "house_04", palaceNameZh: "第四宮 田宅", vibeTag: "INTRAPERSONAL,positive", factLayerType: "environment", factSentence: "目前可觀察到的是——你對安全感來源的感知回到較為內在且穩定的位置。", weight: 1 },
+                { palaceId: "house_07", palaceNameZh: "第七宮 夫妻", vibeTag: "RELATIONSHIP,positive,signal", factLayerType: "environment", factSentence: "目前可觀察到的是——互動中的回饋成為你理解自身狀態的重要線索。", weight: 1 },
+                { palaceId: "house_10", palaceNameZh: "第十宮 官祿CAREER", vibeTag: "CAREER,positive", factLayerType: "structure", factSentence: "目前可觀察到的是——你在既有框架中找到更合適的施力位置。", weight: 1 },
+                { palaceId: "house_10", palaceNameZh: "第十宮 官祿CAREER", vibeTag: "VOCATION,caution,gap", factLayerType: "structure", factSentence: "目前可觀察到的是——社會標籤與內在真實狀態存在相位差，外部的回饋訊號可能導致能量的錯誤配置。", weight: 1 },
+                { palaceId: "house_03", palaceNameZh: "第三宮 兄弟COMMUNICATION", vibeTag: "positive,protocol", factLayerType: "environment", factSentence: "目前可觀察到的是——場域間的通訊協議已達成對齊，訊息在傳遞過程中的能量損耗極低。", weight: 1 }
+            ],
+            ziwei: [
+                { palaceId: "ziwei_01", palaceNameZh: "命宮 (Self/Core)", vibeTag: "IDENTITY,positive", factLayerType: "structure", factSentence: "目前可觀察到的是——對「我是誰」的理解逐漸清晰，內在節奏開始形成可依循的基準。", weight: 3 },
+                { palaceId: "ziwei_03", palaceNameZh: "夫妻宮 (Partnerships)", vibeTag: "RELATIONSHIP,positive", factLayerType: "structure", factSentence: "目前可觀察到的是——互動回饋逐漸成為理解自我狀態的重要鏡像。", weight: 3 },
+                { palaceId: "ziwei_04", palaceNameZh: "子女宮 (Creation/Expression)", vibeTag: "CREATION,positive", factLayerType: "structure", factSentence: "目前可觀察到的是——你對「投入與孕育」的耐心正在增加。", weight: 3 },
+                { palaceId: "ziwei_06", palaceNameZh: "疾厄宮（Health / Maintenance）", vibeTag: "routine,maintenance,signal", factLayerType: "environment", factSentence: "目前可觀察到的是——身體或日常節奏正在提醒你注意能量分配的狀態。", weight: 2 },
+                { palaceId: "ziwei_09", palaceNameZh: "官祿宮（Career / Visibility）", vibeTag: "public,structure,visibility", factLayerType: "environment", factSentence: "目前可觀察到的是——外在責任與可見度正在調整中，尚未進入定型狀態。", weight: 2 },
+                { palaceId: "ziwei_10", palaceNameZh: "田宅宮 (Home/Stability)", vibeTag: "private,root,stability", factLayerType: "environment", factSentence: "目前可觀察到的是——你對安全感與歸屬感的需求回到較為內在的位置。", weight: 2 }
+            ],
+            tarot: [
+                { cardId: "MA_00", cardName: "The Fool", factLayerType: "identity_structure", flowing: "目前可觀察到的是——身份處於探索期，允許嘗試不同版本的自己而不急於定義。", blocked: "目前可觀察到的是——身份探索停留在表層，尚未形成可依循的內在核心。" },
+                { cardId: "MA_01", cardName: "The Magician", factLayerType: "action_structure", flowing: "目前可觀察到的是——行動具有明確意圖，能將想法轉化為具體操作。", blocked: "目前可觀察到的是——行動卡在準備或規劃階段，實際啟動受限。" },
+                { cardId: "MA_02", cardName: "The High Priestess", factLayerType: "action_structure", flowing: "目前可觀察到的是——行動以觀察與等待為主，節奏自然放慢。", blocked: "目前可觀察到的是——行動延宕，等待成為逃避啟動的理由。" },
+                { cardId: "MA_16", cardName: "The Tower", factLayerType: "uncertainty_structure", flowing: "目前可觀察到的是——不確定性瞬間升高。", blocked: "目前可觀察到的是——你無法預測接下來的狀態。" },
+                { cardId: "MA_18", cardName: "The Moon", factLayerType: "boundary_structure", flowing: "目前可觀察到的是——界線變得模糊。", blocked: "目前可觀察到的是——你難以辨識哪些界線被跨越。" },
+                { cardId: "MA_17", cardName: "The Star", factLayerType: "transition_structure", flowing: "目前可觀察到的是——轉換進入緩慢穩定期。", blocked: "目前可觀察到的是——你對轉換速度感到遲疑。" },
+                { cardId: "MA_20", cardName: "Judgement", factLayerType: "transition_structure", flowing: "目前可觀察到的是——轉換已被啟動且不可逆。", blocked: "目前可觀察到的是——轉換被反覆延後。" },
+                { cardId: "MA_21", cardName: "The World", factLayerType: "integration_structure", flowing: "目前可觀察到的是——經驗被完整整合進系統。", blocked: "目前可觀察到的是——故事仍缺乏收尾。" },
+                { cardId: "MA_03", cardName: "The Empress", factLayerType: "integration_structure", flowing: "目前可觀察到的是——感受、行動與價值形成一致循環。", blocked: "目前可觀察到的是——內在需求被壓抑，整合中斷。" }
+            ]
+        };
+
+        const YEAR_AXIS_COPY = {
+            identity: "今年的航道主旋律是——讓行動與內在狀態重新對頻。",
+            safety: "今年的航道主旋律是——重建安全感與內在基座。",
+            relationship: "今年的航道主旋律是——在關係鏡像裡重新校準自己的位置。",
+            career: "今年的航道主旋律是——把角色責任與長期方向重新對齊。",
+            resource: "今年的航道主旋律是——重整資源配置與價值判準。",
+            communication: "今年的航道主旋律是——讓訊號交換與理解方式重新對齊。",
+            creation: "今年的航道主旋律是——讓表達與創造動能穩定成形。",
+            uncertainty: "今年的航道主旋律是——在未明之中保留觀測與等待的空間。",
+            transition: "今年的航道主旋律是——在轉換中慢慢長出新的節奏。",
+            general: "今年的航道主旋律是——先看清自己真正正在經歷什麼。"
+        };
+
+        const MONTH_STATE_COPY = {
+            identity: "這個月的航道狀態是——自我定位與內在節奏正在重新對頻。",
+            safety: "這個月的航道狀態是——安全感與穩定基座回到主航道。",
+            relationship: "這個月的航道狀態是——關係回饋與界線感成為導航點。",
+            career: "這個月的航道狀態是——角色定位與外在節奏正在重新校準。",
+            resource: "這個月的航道狀態是——資源配置與價值排序進入整理期。",
+            communication: "這個月的航道狀態是——理解方式與訊號交換正在重新對焦。",
+            creation: "這個月的航道狀態是——表達動能正在低調醞釀。",
+            uncertainty: "這個月的航道狀態是——能見度偏低，先保留觀測空間。",
+            transition: "這個月的航道狀態是——轉換節奏已經啟動，但還不急著定型。",
+            general: "這個月的航道狀態是——需要更細緻地感受當下水流。"
+        };
+
+        const FACT_LAYER_LABELS = {
+            identity_structure: "身份 / 自我",
+            action_structure: "行動 / 節奏",
+            relation_structure: "關係 / 映照",
+            boundary_structure: "界線 / 邊界",
+            uncertainty_structure: "未明 / 霧感",
+            transition_structure: "轉換 / 過渡",
+            integration_structure: "整合 / 收束",
+            value_structure: "價值 / 判準"
+        };
+
+        const FOG_STRUCTURE_RULES = {
+            ship: ["identity_structure", "action_structure"],
+            undertow: ["boundary_structure", "uncertainty_structure", "relation_structure"],
+            lighthouse: ["transition_structure", "integration_structure", "value_structure"]
+        };
+
+        const FOG_POSITIONS = [
+            { key: "ship", label: "船", description: "目前狀態" },
+            { key: "undertow", label: "暗流", description: "隱性影響" },
+            { key: "lighthouse", label: "燈塔", description: "下一步" }
+        ];
+
+        function escapeHtml(value) {
+            return String(value ?? "")
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function cleanText(value) {
+            return String(value ?? "").replace(/\s+/g, " ").trim();
+        }
+
+        function cleanId(value) {
+            return cleanText(value).replace(/\s+/g, "").toLowerCase();
+        }
+
+        const DEBUG_MODE = true;
+        const BOOK_ENGINE = {
+            usedBooks: new Set(),
+            bookMetaMap: new Map()
+        };
+
+        function debugLog(type, payload) {
+            if (!DEBUG_MODE) return;
+
+            const styleMap = {
+                fog: "color:#6EE7B7",
+                quote: "color:#C5A059",
+                book: "color:#A78BFA",
+                tarot: "color:#6366F1",
+                system: "color:#94A3B8"
+            };
+
+            console.groupCollapsed(
+                `%c[FLOWYEAR ${String(type || "").toUpperCase()}]`,
+                styleMap[type] || "color:#fff"
+            );
+            console.log(payload);
+            console.groupEnd();
+        }
+
+        function normalizeSemanticTag(tag) {
+            return String(tag || "")
+                .toLowerCase()
+                .replace("_structure", "")
+                .replace("_", "")
+                .trim();
+        }
+
+        function normalizeTagArray(tags) {
+            if (!tags) return [];
+
+            return String(tags || "")
+                .toLowerCase()
+                .split(",")
+                .map((tag) => normalizeSemanticTag(tag))
+                .filter(Boolean);
+        }
+
+        function normalizeTags(str) {
+            return normalizeTagArray(str);
+        }
+
+        const SEMANTIC_BRIDGE = {
+            identity: ["identity", "self", "core", "定位"],
+            action: ["action", "move", "direction", "行動"],
+            emotion: ["emotion", "relationship", "connection", "關係"],
+            uncertainty: ["uncertainty", "unknown", "迷霧"],
+            structure: ["structure", "boundary", "system", "界線"]
+        };
+
+        function semanticMatch(targetType, tagArray) {
+            const mapped = SEMANTIC_BRIDGE[targetType] || [targetType];
+            return (tagArray || []).some((tag) => mapped.includes(tag));
+        }
+
+        function buildSemanticProfile(factLayerType, vibeTags = []) {
+            if (factLayerType && typeof factLayerType === "object") {
+                const source = factLayerType;
+                return buildSemanticProfile(
+                    safeGet(source, "factLayerType", safeGet(source, "fact_layer_type", safeGet(source, "semanticType", safeGet(source, "semantic_type", "")))),
+                    safeGet(source, "tags",
+                        safeGet(source, "vibe_tag",
+                            safeGet(source, "vibeTag",
+                                safeGet(source, "skill",
+                                    safeGet(source, "對應技能",
+                                        safeGet(source, "category", ""))))))
+                );
+            }
+
+            const profile = new Set();
+
+            const base = deriveSemanticType(factLayerType);
+            if (base) profile.add(base);
+
+            const tags = normalizeTagArray(Array.isArray(vibeTags) ? vibeTags.join(",") : vibeTags);
+
+            tags.forEach((tag) => {
+                if (tag.includes("identity")) profile.add("identity");
+                if (tag.includes("action")) profile.add("action");
+                if (tag.includes("relation")) profile.add("emotion");
+                if (tag.includes("relationship")) profile.add("emotion");
+                if (tag.includes("uncertainty")) profile.add("uncertainty");
+                if (tag.includes("boundary") || tag.includes("value")) profile.add("structure");
+                if (tag.includes("safety") || tag.includes("resource")) profile.add("structure");
+                if (tag.includes("career") || tag.includes("communication")) profile.add("action");
+                if (tag.includes("creation") || tag.includes("transition")) profile.add("identity");
+            });
+
+            return Array.from(profile);
+        }
+
+        function semanticScore(targetProfile, rowTags) {
+            let score = 0;
+
+            (targetProfile || []).forEach((target) => {
+                if (semanticMatch(target, rowTags)) {
+                    score += 1;
+                }
+            });
+
+            return score;
+        }
+
+        function semanticDistance(a, b) {
+            const setA = new Set(a || []);
+            const setB = new Set(b || []);
+            const overlap = [...setA].filter((item) => setB.has(item)).length;
+            return overlap;
+        }
+
+        function resolveSemanticTarget(tagArray) {
+            const semanticKeys = Object.keys(SEMANTIC_BRIDGE);
+            return semanticKeys.find((key) => semanticMatch(key, tagArray)) || tagArray[0] || "structure";
+        }
+
+        function normalizeTarotState(state) {
+            if (!state) return "flowing";
+
+            const normalized = String(state).trim();
+            if (normalized === "正位") return "flowing";
+            if (normalized === "逆位") return "blocked";
+
+            return normalized.toLowerCase();
+        }
+
+        function deriveSemanticType(factLayerType, semanticType = "") {
+            const explicitType = cleanText(semanticType).toLowerCase();
+            if (explicitType) return explicitType;
+
+            const layer = cleanText(factLayerType).toLowerCase();
+            if (layer.includes("identity")) return "identity";
+            if (layer.includes("action")) return "action";
+            if (layer.includes("relation") || layer.includes("emotion")) return "emotion";
+            if (layer.includes("uncertainty")) return "uncertainty";
+            if (layer.includes("transition")) return "action";
+            if (layer.includes("integration")) return "identity";
+            if (layer.includes("boundary") || layer.includes("value")) return "structure";
+            return "structure";
+        }
+
+        function safeGet(obj, path, fallback = null) {
+            try {
+                return path.split(".").reduce((o, k) => o[k], obj) ?? fallback;
+            } catch {
+                return fallback;
+            }
+        }
+
+        function normalizeObservation(text) {
+            const cleaned = cleanText(text);
+            if (!cleaned) return "目前可觀察到的是——資料尚在校準中。";
+            if (cleaned.startsWith("目前可觀察到的是——")) return cleaned;
+            return `目前可觀察到的是——${cleaned.replace(/^目前可觀察到的是/, "")}`;
+        }
+
+        function stripObservationPrefix(text) {
+            return cleanText(text)
+                .replace(/^目前可觀察到的是——/, "")
+                .replace(/[。.!！?？]+$/, "");
+        }
+
+        function parseActiveFlag(value) {
+            const normalized = cleanText(value).toLowerCase();
+            return value === true || ["true", "1", "yes", "active"].includes(normalized);
+        }
+
+        function parseCSV(raw) {
+            const rows = [];
+            let row = [];
+            let cell = "";
+            let inQuotes = false;
+
+            for (let i = 0; i < raw.length; i += 1) {
+                const char = raw[i];
+                const next = raw[i + 1];
+
+                if (char === "\"") {
+                    if (inQuotes && next === "\"") {
+                        cell += "\"";
+                        i += 1;
+                    } else {
+                        inQuotes = !inQuotes;
+                    }
+                    continue;
+                }
+
+                if (char === "," && !inQuotes) {
+                    row.push(cell);
+                    cell = "";
+                    continue;
+                }
+
+                if ((char === "\n" || char === "\r") && !inQuotes) {
+                    if (char === "\r" && next === "\n") {
+                        i += 1;
+                    }
+                    row.push(cell);
+                    rows.push(row);
+                    row = [];
+                    cell = "";
+                    continue;
+                }
+
+                cell += char;
+            }
+
+            if (cell.length || row.length) {
+                row.push(cell);
+                rows.push(row);
+            }
+
+            const [headers = [], ...bodyRows] = rows;
+            return bodyRows
+                .filter((values) => values.some((value) => cleanText(value)))
+                .map((values) => {
+                    const obj = {};
+                    headers.forEach((header, index) => {
+                        obj[header] = values[index] ?? "";
+                    });
+                    return obj;
+                });
+        }
+
+        function normalizeRow(row) {
+            const newRow = {};
+
+            Object.keys(row || {}).forEach((key) => {
+                const cleanKey = String(key || "").replace(/^\*/, "").trim();
+                newRow[cleanKey] = row[key];
+            });
+
+            return newRow;
+        }
+
+        function normalizeBookKey(name) {
+            return String(name || "")
+                .toLowerCase()
+                .normalize("NFKC")
+                .replace(/[\s　]/g, "")
+                .replace(/[：:]/g, "")
+                .replace(/[()（）]/g, "")
+                .replace(/[^a-z0-9\u4e00-\u9fa5]/g, "")
+                .trim();
+        }
+
+        function isHTML(text) {
+            return String(text || "").includes("<!DOCTYPE html") || String(text || "").includes("<html");
+        }
+
+        function initBookMeta(source) {
+            const map = {};
+            BOOK_ENGINE.bookMetaMap.clear();
+            BOOK_ENGINE.usedBooks.clear();
+
+            (source?.books || []).forEach((row) => {
+                const key = normalizeBookKey(row["書名"] || row.book_name);
+                if (!key) return;
+
+                const entry = {
+                    name: row["書名"] || row.book_name || "",
+                    cover: row["書封 URL"] || row["書封"] || row["書封圖"] || row["書封圖 URL"] || row.cover || row.cover_url || "",
+                    link: row["書籍 URL"] || row["target_url"] || row["link"] || row["購買連結"] || ""
+                };
+
+                map[key] = entry;
+                BOOK_ENGINE.bookMetaMap.set(key, entry);
+            });
+
+            window.bookMetaMap = map;
+
+            debugLog("system", {
+                stage: "INIT BOOK META",
+                count: Object.keys(map).length,
+                sample: Object.keys(map).slice(0, 5)
+            });
+        }
+
+        function mapAstroRow(row) {
+            return {
+                palaceId: cleanText(row.palace_id),
+                palaceNameZh: cleanText(row.palace_name_zh),
+                vibeTag: cleanText(row.vibe_tag),
+                factLayerType: cleanText(row.fact_layer_type),
+                factSentence: normalizeObservation(row.fact_sentence),
+                status: cleanText(row.status || "active"),
+                weight: Number(row.weight) || 0
+            };
+        }
+
+        function mapZiweiRow(row) {
+            const palaceId = cleanText(safeGet(row, "palace_id", ""));
+            const palaceNameZh = cleanText(safeGet(row, "palace_name_zh", ""));
+            const vibeTag = cleanText(safeGet(row, "vibe_tag", ""));
+            const factLayerType = cleanText(safeGet(row, "fact_layer_type", ""));
+            const factSentence = normalizeObservation(safeGet(row, "fact_sentence", ""));
+            const status = cleanText(safeGet(row, "status", "active"));
+            const weight = Number(safeGet(row, "weight", 0)) || 0;
+            return {
+                palace_id: palaceId,
+                palaceId,
+                palace_name_zh: palaceNameZh,
+                palaceNameZh,
+                vibe_tag: vibeTag,
+                vibeTag,
+                fact_layer_type: factLayerType,
+                factLayerType,
+                fact_sentence: factSentence,
+                factSentence,
+                status,
+                weight
+            };
+        }
+
+        function mapTarotCardRow(row) {
+            const cardId = cleanText(safeGet(row, "card_id", safeGet(row, "Card ID", "")));
+            const cardName = cleanText(
+                safeGet(row, "name",
+                    safeGet(row, "card_name_en",
+                        safeGet(row, "card_name_zh",
+                            safeGet(row, "Card Name", ""))))
+            );
+            const factLayerType = cleanText(safeGet(row, "fact_layer_type", safeGet(row, "default_fact_layer", "")));
+            const semanticType = deriveSemanticType(
+                factLayerType,
+                safeGet(row, "semantic_type", safeGet(row, "semanticType", ""))
+            );
+            const semanticProfile = buildSemanticProfile(
+                factLayerType,
+                safeGet(row, "tags", safeGet(row, "vibe_tag", safeGet(row, "vibeTag", safeGet(row, "semantic_type", ""))))
+            );
+            return {
+                card_id: cardId,
+                cardId,
+                name: cardName,
+                cardName,
+                fact_layer_type: factLayerType,
+                factLayerType,
+                semantic_type: semanticType,
+                semanticType,
+                semanticProfile,
+                flowing: normalizeObservation(safeGet(row, "Flowing", safeGet(row, "flowing", ""))),
+                blocked: normalizeObservation(safeGet(row, "Blocked", safeGet(row, "blocked", "")))
+            };
+        }
+
+        function mapTarotFactRow(row) {
+            const cardId = cleanText(safeGet(row, "card_id", safeGet(row, "Card ID", "")));
+            const state = normalizeTarotState(safeGet(row, "state", ""));
+            const factLayerType = cleanText(safeGet(row, "fact_layer_type", safeGet(row, "default_fact_layer", "")));
+            const factSentence = normalizeObservation(safeGet(row, "fact_sentence", safeGet(row, "Fact Sentence", "")));
+            const semanticType = deriveSemanticType(
+                factLayerType,
+                safeGet(row, "semantic_type", safeGet(row, "semanticType", ""))
+            );
+            const semanticProfile = buildSemanticProfile(
+                factLayerType,
+                safeGet(row, "tags", safeGet(row, "vibe_tag", safeGet(row, "vibeTag", safeGet(row, "semantic_type", ""))))
+            );
+            return {
+                card_id: cardId,
+                cardId,
+                state,
+                fact_layer_type: factLayerType,
+                factLayerType,
+                semantic_type: semanticType,
+                semanticType,
+                semanticProfile,
+                fact_sentence: factSentence,
+                factSentence
+            };
+        }
+
+        function mapFogRow(row) {
+            const stageKey = cleanText(row.stage_key || "").toLowerCase();
+            const factSentence = normalizeObservation(row.fact_sentence);
+            return {
+                stage_key: stageKey,
+                stageKey,
+                fact_sentence: factSentence,
+                factSentence,
+                book_quote: cleanText(row.book_quote || ""),
+                quote: cleanText(row.book_quote || ""),
+                book_name: cleanText(row["書名"] || row.book_name || ""),
+                bookName: cleanText(row["書名"] || row.book_name || ""),
+                target_url: cleanText(row.target_url || ""),
+                link: cleanText(row.target_url || ""),
+                weight: Number(row.weight) || 1,
+                active: parseActiveFlag(row.active)
+            };
+        }
+
+        function mapQuoteRow(row) {
+            const tags = cleanText(row.tags || row.quote_tag || [row.type, row.category].filter(Boolean).join(","));
+            return {
+                type: cleanText(row.type || row.scope || "").toLowerCase(),
+                category: cleanText(row.category || row.quote_tag || "").toLowerCase(),
+                tags,
+                quote: cleanText(row.quote || row.quote_text || row["內容"] || row["劃線"] || ""),
+                bookName: cleanText(row.book_name || row["書名"] || row["出處"] || row.source || ""),
+                source: cleanText(row["出處"] || row.source || row.book_name || row["書名"] || ""),
+                link: cleanText(row.link || row.source_url || row.target_url || ""),
+                weight: Number(row.weight) || 1,
+                active: parseActiveFlag(row.active)
+            };
+        }
+
+        function mapBookSkillRow(row) {
+            const name = cleanText(row.book_name || row.書名 || "");
+            const tags = cleanText(row.tags || row["對應技能"] || row.skill || "");
+            return {
+                book_name: name,
+                bookName: name,
+                tags,
+                skill: cleanText(row["對應技能"] || row.skill || ""),
+                link: cleanText(row.target_url || row.link || row.購買連結 || ""),
+                cover: cleanText(row.cover_url || row.書封圖 || ""),
+                weight: Number(row.weight) || 1,
+                active: parseActiveFlag(row.active)
+            };
+        }
+
+        function seededRandom(seed) {
+            const numericSeed = typeof seed === "number"
+                ? seed
+                : String(seed || "").split("").reduce((sum, char) => (
+                    (sum * 31 + char.charCodeAt(0)) % 1000000007
+                ), 1);
+            const x = Math.sin(numericSeed) * 10000;
+            return x - Math.floor(x);
+        }
+
+        const COSMIC_SEQUENCE = [
+            "1st", "2nd", "3rd", "4th",
+            "5th", "6th", "7th", "8th",
+            "9th", "10th", "11th", "12th"
+        ];
+
+        const TAROT_POOL = {
+            "4th": ["The Fool", "The Empress"],
+            "5th": ["The Magician", "The Sun"]
+        };
+
+        function getDateSeed(date = new Date()) {
+            return parseInt(
+                date.getFullYear().toString() +
+                (date.getMonth() + 1).toString() +
+                date.getDate().toString(),
+                10
+            );
+        }
+
+        function getUserId() {
+            const existingUser = localStorage.getItem("flowYear_user");
+            if (existingUser) return existingUser;
+
+            const storedDriftUser = localStorage.getItem("flowyear_drift_user");
+            if (storedDriftUser) return storedDriftUser;
+
+            const generated = `drift-${Date.now()}-${Math.floor(seededRandom(Date.now()) * 1000000)}`;
+            localStorage.setItem("flowyear_drift_user", generated);
+            return generated;
+        }
+
+        function seededIndex(list, seed) {
+            if (!list.length) return -1;
+            return Math.floor(seededRandom(seed) * list.length);
+        }
+
+        function getTodayHouse(date = new Date()) {
+            const startDate = new Date("2026-01-01");
+            const today = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+            let index = 0;
+            let lastDrift = 0;
+
+            for (let d = new Date(startDate); d <= today; d.setDate(d.getDate() + 1)) {
+                const seed = getDateSeed(d);
+                let drift = Math.floor(seededRandom(seed) * 3) - 1;
+                if (lastDrift === 1 && drift === 1) drift = 0;
+                index = (index + drift + COSMIC_SEQUENCE.length) % COSMIC_SEQUENCE.length;
+                lastDrift = drift;
+            }
+
+            return COSMIC_SEQUENCE[index];
+        }
+
+        function getTarot(todayHouse, seed) {
+            const pool = TAROT_POOL[todayHouse] || Object.values(TAROT_POOL).flat();
+            if (!pool.length) return null;
+            const index = seededIndex(pool, seed);
+            return pool[index];
+        }
+
+        function stableWeightedPick(list, seed) {
+            if (!list.length) return null;
+            const totalWeight = list.reduce((sum, item) => sum + Math.max(1, Number(item.weight) || 1), 0);
+            let cursor = seededRandom(seed) * totalWeight;
+            for (const item of list) {
+                cursor -= Math.max(1, Number(item.weight) || 1);
+                if (cursor < 0) return item;
+            }
+            return list[list.length - 1];
+        }
+
+        function buildFallbackTarotCards() {
+            return FALLBACK_SOURCE_ROWS.tarot.map((row) => ({
+                card_id: row.cardId,
+                cardId: row.cardId,
+                name: row.cardName,
+                cardName: row.cardName,
+                fact_layer_type: row.factLayerType,
+                factLayerType: row.factLayerType,
+                semantic_type: deriveSemanticType(row.factLayerType),
+                semanticType: deriveSemanticType(row.factLayerType),
+                semanticProfile: buildSemanticProfile(row.factLayerType),
+                flowing: row.flowing,
+                blocked: row.blocked
+            }));
+        }
+
+        function buildFallbackTarotFacts() {
+            return FALLBACK_SOURCE_ROWS.tarot.flatMap((row) => ([
+                {
+                    card_id: row.cardId,
+                    cardId: row.cardId,
+                    state: "flowing",
+                    fact_layer_type: row.factLayerType,
+                    factLayerType: row.factLayerType,
+                    semantic_type: deriveSemanticType(row.factLayerType),
+                    semanticType: deriveSemanticType(row.factLayerType),
+                    semanticProfile: buildSemanticProfile(row.factLayerType),
+                    fact_sentence: row.flowing,
+                    factSentence: row.flowing
+                },
+                {
+                    card_id: row.cardId,
+                    cardId: row.cardId,
+                    state: "blocked",
+                    fact_layer_type: row.factLayerType,
+                    factLayerType: row.factLayerType,
+                    semantic_type: deriveSemanticType(row.factLayerType),
+                    semanticType: deriveSemanticType(row.factLayerType),
+                    semanticProfile: buildSemanticProfile(row.factLayerType),
+                    fact_sentence: row.blocked,
+                    factSentence: row.blocked
+                }
+            ]));
+        }
+
+        function buildTarotRows(tarotCards, tarotFacts) {
+            const rows = new Map();
+            const cardMap = new Map();
+
+            tarotCards.forEach((card) => {
+                const cardId = safeGet(card, "card_id", safeGet(card, "cardId", ""));
+                if (!cardId) return;
+                cardMap.set(cardId, card);
+                const factLayerType = safeGet(card, "fact_layer_type", safeGet(card, "factLayerType", ""));
+                if (!factLayerType) return;
+                const key = `${cardId}:${factLayerType}`;
+                rows.set(key, {
+                    cardId,
+                    cardName: safeGet(card, "name", safeGet(card, "cardName", "")),
+                    factLayerType,
+                    flowing: safeGet(card, "flowing", ""),
+                    blocked: safeGet(card, "blocked", "")
+                });
+            });
+
+            tarotFacts.forEach((fact) => {
+                const cardId = safeGet(fact, "card_id", safeGet(fact, "cardId", ""));
+                if (!cardId) return;
+                const card = cardMap.get(cardId);
+                const factLayerType = safeGet(fact, "fact_layer_type", safeGet(fact, "factLayerType", safeGet(card, "fact_layer_type", safeGet(card, "factLayerType", ""))));
+                const semanticType = deriveSemanticType(
+                    factLayerType,
+                    safeGet(fact, "semantic_type", safeGet(fact, "semanticType", safeGet(card, "semantic_type", safeGet(card, "semanticType", ""))))
+                );
+                const semanticProfile = buildSemanticProfile(
+                    factLayerType,
+                    safeGet(fact, "tags", safeGet(fact, "vibe_tag", safeGet(fact, "vibeTag", safeGet(card, "semantic_type", safeGet(card, "semanticType", "")))))
+                );
+                const key = `${cardId}:${factLayerType}`;
+                if (!rows.has(key)) {
+                    rows.set(key, {
+                        cardId,
+                        cardName: safeGet(card, "name", safeGet(card, "cardName", safeGet(fact, "card_name", ""))),
+                        factLayerType,
+                        semanticType,
+                        semanticProfile,
+                        flowing: "",
+                        blocked: ""
+                    });
+                }
+                const row = rows.get(key);
+                row.cardName = row.cardName || safeGet(card, "name", safeGet(card, "cardName", ""));
+                row.semanticType = row.semanticType || semanticType;
+                row.semanticProfile = row.semanticProfile?.length ? row.semanticProfile : semanticProfile;
+                if (safeGet(fact, "state", "").toLowerCase() === "flowing") {
+                    row.flowing = safeGet(fact, "fact_sentence", safeGet(fact, "factSentence", row.flowing));
+                }
+                if (safeGet(fact, "state", "").toLowerCase() === "blocked") {
+                    row.blocked = safeGet(fact, "fact_sentence", safeGet(fact, "factSentence", row.blocked));
+                }
+            });
+
+            return Array.from(rows.values()).filter((row) => row.cardName && row.factLayerType && (row.flowing || row.blocked));
+        }
+
+        function getZiweiFact(ziweiData, palaceId) {
+            if (!ziweiData || !palaceId) return null;
+
+            const candidates = ziweiData.filter((d) =>
+                safeGet(d, "palace_id") === palaceId || safeGet(d, "palaceId") === palaceId
+            );
+
+            if (!candidates.length) return null;
+
+            const structure = candidates.find((d) =>
+                safeGet(d, "fact_layer_type") === "structure" || safeGet(d, "factLayerType") === "structure"
+            );
+
+            return structure || candidates[0];
+        }
+
+        function normalizeCardId(card) {
+            const directCardId = safeGet(card, "cardId", safeGet(card, "card_id", ""));
+            if (directCardId) return directCardId;
+
+            const cardName = safeGet(card, "cardName", safeGet(card, "name", ""));
+            const map = {
+                "The Fool": "MA_00",
+                "The Magician": "MA_01",
+                "The High Priestess": "MA_02",
+                "The Empress": "MA_03",
+                "The Emperor": "MA_04",
+                "The Moon": "MA_18"
+            };
+
+            return map[cardName] || cardName;
+        }
+
+        function fallbackTarotText(card, state) {
+            const layer = safeGet(card, "factLayerType", safeGet(card, "fact_layer_type", ""));
+            const mapping = TAROT_STATE_MAP[layer];
+
+            if (!mapping) return "目前仍在觀測中。";
+
+            const text = mapping[normalizeTarotState(state)] || "";
+            return text ? `目前可觀察到的是——${text}` : "目前仍在觀測中。";
+        }
+
+        function getTarotFactPool(cardId, state, tarotFacts = []) {
+            return tarotFacts.filter((row) =>
+                cleanId(safeGet(row, "card_id", safeGet(row, "cardId", ""))) === cleanId(cardId) &&
+                cleanId(safeGet(row, "state", "")) === cleanId(state)
+            );
+        }
+
+        function getTarotFact(card, state, tarotFacts = []) {
+            if (!card || !tarotFacts) return null;
+
+            const usedSentences = ensureTarotSentenceCache();
+            const cardId = normalizeCardId(card);
+            const usedCards = ensureTarotCardCache();
+            if (usedCards.has(cardId)) {
+                debugLog("tarot", { skip: "duplicate card", cardId });
+                return null;
+            }
+            const normalizedState = normalizeTarotState(state);
+            const candidates = getTarotFactPool(cardId, normalizedState, tarotFacts);
+            const available = candidates.filter((row) => {
+                const sentence = cleanText(safeGet(row, "fact_sentence", safeGet(row, "factSentence", "")));
+                return sentence && !usedSentences.has(sentence);
+            });
+            const seed = getSeedNumber(`${cardId}-${normalizedState}-${getFogTodayKey()}`);
+            const fact = available.length
+                ? stableWeightedPick(available, seed)
+                : stableWeightedPick(candidates, seed);
+            const factSentence = cleanText(safeGet(fact, "factSentence", safeGet(fact, "fact_sentence", "")));
+
+            if (factSentence) {
+                usedSentences.add(factSentence);
+            }
+            if (fact) {
+                usedCards.add(cardId);
+            }
+
+            debugLog("tarot", {
+                cardId,
+                state: normalizedState,
+                factLayerType: safeGet(card, "factLayerType", safeGet(card, "fact_layer_type", safeGet(fact, "factLayerType", safeGet(fact, "fact_layer_type", "")))),
+                semanticType: safeGet(card, "semanticType", safeGet(card, "semantic_type", deriveSemanticType(
+                    safeGet(card, "factLayerType", safeGet(card, "fact_layer_type", safeGet(fact, "factLayerType", safeGet(fact, "fact_layer_type", ""))))
+                ))),
+                candidates: candidates.length,
+                available: available.length,
+                result: factSentence || null
+            });
+
+            return fact || null;
+        }
+
+        function getSeedNumber(input) {
+            const numeric = String(input).replace(/[^\d]/g, "");
+            if (numeric) return Number(numeric);
+            return String(input || "").split("").reduce((sum, char) => (
+                (sum * 31 + char.charCodeAt(0)) % 1000000007
+            ), 1);
+        }
+
+        function ensureTarotSentenceCache() {
+            const today = getFogTodayKey();
+            if (window.usedTarotSentencesDate !== today || !(window.usedTarotSentences instanceof Set)) {
+                window.usedTarotSentences = new Set();
+                window.usedTarotSentencesDate = today;
+            }
+            return window.usedTarotSentences;
+        }
+
+        function ensureTarotCardCache() {
+            const today = getFogTodayKey();
+            if (window.usedTarotCardsDate !== today || !(window.usedTarotCards instanceof Set)) {
+                window.usedTarotCards = new Set();
+                window.usedTarotCardsDate = today;
+            }
+            return window.usedTarotCards;
+        }
+
+        function pickBookBySemantic({ semanticProfile, pool }) {
+            if (!pool || pool.length === 0) return null;
+
+            let best = null;
+            let bestScore = -Infinity;
+
+            pool.forEach((book) => {
+                const score = semanticScore(
+                    semanticProfile,
+                    buildSemanticProfile(book)
+                );
+
+                if (score > bestScore) {
+                    bestScore = score;
+                    best = book;
+                }
+            });
+
+            return best;
+        }
+
+        function getQuote(profile, seed = getDateSeed()) {
+            const pool = DataStore.data?.quotes || [];
+            if (!pool.length) return null;
+
+            let bestScore = -Infinity;
+            const candidates = [];
+
+            pool.forEach((quote) => {
+                const score = semanticScore(
+                    profile,
+                    buildSemanticProfile(quote)
+                );
+
+                if (score > bestScore) {
+                    bestScore = score;
+                    candidates.length = 0;
+                    candidates.push(quote);
+                    return;
+                }
+
+                if (score === bestScore) {
+                    candidates.push(quote);
+                }
+            });
+
+            const best = candidates[seededIndex(candidates, seed)] || candidates[0] || null;
+
+            debugLog("quote", {
+                stage: "QUOTE MATCH",
+                score: bestScore,
+                seed,
+                candidates: candidates.length
+            });
+
+            const quote =
+                best?.quote_text ||
+                best?.["金句"] ||
+                best?.quote ||
+                "";
+            const source =
+                best?.source ||
+                best?.["出處"] ||
+                best?.bookName ||
+                best?.["書名"] ||
+                "";
+            const link =
+                best?.link ||
+                best?.source_url ||
+                best?.target_url ||
+                "";
+
+            console.log("QUOTE:", quote);
+            console.log("QUOTE LINK:", link);
+
+            return {
+                quote: quote || "",
+                source: source || "",
+                link: link || ""
+            };
+        }
+
+        function getBookRecommendation(profile, seed = getDateSeed()) {
+            const pool = DataStore.data?.booksSkill || [];
+
+            if (!pool.length) {
+                debugLog("book", { stage: "EMPTY POOL" });
+                return null;
+            }
+
+            const available = pool.filter((book) => {
+                const name = cleanText(book.book_name || book.書名 || book.bookName);
+                return !BOOK_ENGINE.usedBooks.has(name);
+            });
+
+            const activePool = available.length > 0 ? available : pool;
+            let bestScore = -Infinity;
+            const candidates = [];
+            activePool.forEach((book) => {
+                const bookScore = semanticScore(
+                    profile,
+                    buildSemanticProfile(book)
+                );
+                if (bookScore > bestScore) {
+                    bestScore = bookScore;
+                    candidates.length = 0;
+                    candidates.push(book);
+                    return;
+                }
+                if (bookScore === bestScore) {
+                    candidates.push(book);
+                }
+            });
+            const picked = candidates[seededIndex(candidates, seed)] || candidates[0] || null;
+
+            if (!picked) return null;
+
+            const name = cleanText(picked.book_name || picked.書名 || picked.bookName);
+            const key = normalizeBookKey(name);
+            BOOK_ENGINE.usedBooks.add(name);
+
+            const meta = window.bookMetaMap?.[key];
+            const score = semanticScore(
+                profile,
+                buildSemanticProfile(picked)
+            );
+
+            console.log("BOOK RAW:", picked);
+
+            debugLog("book", {
+                stage: "BOOK PICK",
+                selected: picked,
+                key,
+                found: !!meta
+            });
+
+            let cover =
+                picked?.["書封圖 URL"] ||
+                picked?.cover ||
+                picked?.cover_url ||
+                "";
+
+            if (!cover && meta?.cover) {
+                cover = meta.cover;
+            }
+
+            console.log("BOOK COVER RAW:", picked?.["書封圖 URL"]);
+            console.log("BOOK COVER FINAL:", cover);
+
+            return {
+                title: picked?.["書名"] || meta?.name || picked?.book_name || picked?.bookName || "目前訊號尚未穩定。",
+                cover,
+                link: picked?.["書籍 URL"] || picked?.link || picked?.target_url || meta?.link || "#"
+            };
+        }
+
+        function getYearContent(date = new Date()) {
+            const rows = (DataStore.data?.fogTransitions || []).filter((row) => {
+                const activeValue = String(row?.active ?? "").toUpperCase();
+                const statusValue = String(row?.status ?? "active").toLowerCase();
+                const isActive = row?.active === true || activeValue === "TRUE";
+                return isActive && statusValue === "active";
+            });
+
+            if (!rows.length) {
+                console.warn("YearEngine: no valid rows");
+                return null;
+            }
+
+            const grouped = rows.reduce((acc, row) => {
+                const key = cleanText(row?.fact_sentence || row?.factSentence || "");
+                if (!key) return acc;
+                if (!acc[key]) acc[key] = [];
+                acc[key].push(row);
+                return acc;
+            }, {});
+
+            const factKeys = Object.keys(grouped);
+            if (!factKeys.length) {
+                console.warn("YearEngine: no grouped fact rows");
+                return null;
+            }
+
+            const seed = getDateSeed(date);
+            const selectedFact = factKeys[seededIndex(factKeys, seed + 17)];
+            const candidates = grouped[selectedFact] || [];
+            const row = candidates[seededIndex(candidates, seed + 31)];
+
+            const result = {
+                fact: cleanText(row?.fact_sentence || row?.factSentence || ""),
+                quote: cleanText(row?.book_quote || row?.quote || ""),
+                book: cleanText(row?.["書名"] || row?.book_name || row?.bookName || ""),
+                link: cleanText(row?.target_url || row?.link || "")
+            };
+
+            console.log("YEAR ENGINE", result);
+            return result;
+        }
+
+        function scoreRow(row) {
+            const baseWeight = Number(row.weight) || 0;
+            const haystack = `${row.palaceNameZh || ""} ${row.vibeTag || ""} ${row.factLayerType || ""} ${row.factSentence || ""}`;
+            let score = baseWeight;
+            if (/positive|clarity|signal|baseline|identity|support|清晰|對齊|形成|支撐|鏡像|穩定/.test(haystack)) score += 1.2;
+            if (/caution|gap|latency|distortion|restlessness|vulnerability|boundary|尚未|調整/.test(haystack)) score += 0.6;
+            if ((row.factSentence || "").includes("目前可觀察到的是——")) score += 0.2;
+            return score;
+        }
+
+        function pickRepresentativeRows(rows, limit) {
+            const sorted = [...rows].sort((a, b) => scoreRow(b) - scoreRow(a));
+            const selected = [];
+            const seen = new Set();
+            for (const row of sorted) {
+                const key = cleanId(row.palaceId || row.palaceNameZh || row.factSentence);
+                if (seen.has(key)) continue;
+                seen.add(key);
+                selected.push(row);
+                if (selected.length === limit) break;
+            }
+            if (selected.length < limit) {
+                for (const row of sorted) {
+                    if (selected.some((item) => item.factSentence === row.factSentence)) continue;
+                    selected.push(row);
+                    if (selected.length === limit) break;
+                }
+            }
+            return selected;
+        }
+
+        function detectTheme(input) {
+            const haystack = typeof input === "string"
+                ? input
+                : `${input.palaceNameZh || ""} ${input.vibeTag || ""} ${input.factLayerType || ""} ${input.factSentence || ""}`;
+            if (/官祿|career|visibility|角色|責任|可見度|事業|方向/.test(haystack)) return "career";
+            if (/安全感|歸屬|home|stability|休息|恢復|基座/.test(haystack)) return "safety";
+            if (/命宮|self|identity|自身|自我|我是誰|核心|定位/.test(haystack)) return "identity";
+            if (/夫妻|relation|關係|互動|界線|鏡像/.test(haystack)) return "relationship";
+            if (/資源|價值|財帛|resource|value/.test(haystack)) return "resource";
+            if (/communication|訊息|通訊|理解|交流/.test(haystack)) return "communication";
+            if (/creation|表達|創造|子女宮|想法/.test(haystack)) return "creation";
+            if (/uncertainty|未知|不確定|潛意識|霧/.test(haystack)) return "uncertainty";
+            if (/transition|轉換|過渡|變化|遷移/.test(haystack)) return "transition";
+            return "general";
+        }
+
+        function deriveDominantTheme(rows) {
+            const tally = {};
+            rows.forEach((row) => {
+                const theme = detectTheme(row);
+                tally[theme] = (tally[theme] || 0) + scoreRow(row);
+            });
+            return Object.entries(tally).sort((a, b) => b[1] - a[1])[0]?.[0] || "general";
+        }
+
+        function deriveRhythm(rows) {
+            const score = { "放慢": 0, "推進": 0, "觀測": 0, "重整": 0 };
+            rows.forEach((row) => {
+                const text = row.factSentence || "";
+                if (/清晰|對齊|形成|成果|支撐|穩定|推進/.test(text)) score["推進"] += 2;
+                if (/尚未|觀察|等待|感知|鏡像|調整|低調|醞釀/.test(text)) score["觀測"] += 1.5;
+                if (/安全感|休息|熟悉|恢復|內在|慢|耐心/.test(text)) score["放慢"] += 1.5;
+                if (/重整|鬆動|變動|界線|壓力|校準|影響|錯誤配置|敏感/.test(text)) score["重整"] += 2;
+            });
+            return Object.entries(score).sort((a, b) => b[1] - a[1])[0]?.[0] || "觀測";
+        }
+
+        function pickMonthlyFocus(rows, preferredId) {
+            const normalizedId = cleanId(preferredId);
+            const direct = rows.filter((row) => cleanId(row.palaceId) === normalizedId);
+            const pool = direct.length ? direct : rows;
+            return [...pool].sort((a, b) => scoreRow(b) - scoreRow(a))[0];
+        }
+
+        function buildMockTransits(monthIndex) {
+            const seeds = [
+                { planet: "太陽", offset: 6 },
+                { planet: "水星", offset: 5 },
+                { planet: "金星", offset: 8 },
+                { planet: "火星", offset: 2 }
+            ];
+            return seeds.map((seed) => {
+                const house = ((monthIndex + seed.offset) % 12) + 1;
+                return {
+                    planet: seed.planet,
+                    house,
+                    label: HOUSE_LABELS[house - 1]
+                };
+            });
+        }
+
+        function extractHouseNumber(value) {
+            const match = cleanText(value).match(/(\d{1,2})/);
+            if (!match) return null;
+            const house = Number(match[1]);
+            return house >= 1 && house <= 12 ? house : null;
+        }
+
+        function resolveHouseNumber(house) {
+            if (typeof house === "number") return house;
+            if (typeof house === "string") return extractHouseNumber(house);
+            return extractHouseNumber(house?.palaceId || house?.palaceNameZh || "");
+        }
+
+        function getMoonPhase(date = new Date()) {
+            const lp = 2551443;
+            const newMoon = new Date("2000-01-06T18:14:00Z").getTime();
+            const phase = ((((date.getTime() - newMoon) / 1000) % lp) + lp) % lp;
+            const phaseIndex = Math.floor((phase / lp) * 8) % 8;
+            const phases = [
+                "new",
+                "waxing",
+                "first_quarter",
+                "waxing_gibbous",
+                "full",
+                "waning_gibbous",
+                "last_quarter",
+                "waning"
+            ];
+            return phases[phaseIndex];
+        }
+
+        function getDomainLabel(house) {
+            const houseNumber = resolveHouseNumber(house);
+            return DOMAIN_MAP[houseNumber] || "未命名航道";
+        }
+
+        function getZiweiThemeKey(ziwei) {
+            if (typeof ziwei === "string") return ziwei;
+            if (ziwei?.themeKey) return ziwei.themeKey;
+            return detectTheme(ziwei || {});
+        }
+
+        function getZiweiThemeLabel(ziwei) {
+            const themeKey = getZiweiThemeKey(ziwei);
+            return ZIWEI_THEME_MAP[themeKey] || ZIWEI_THEME_MAP.general;
+        }
+
+        function getTarotStateText(tarot) {
+            if (tarot?.fact_sentence || tarot?.factSentence) {
+                return stripObservationPrefix(tarot.fact_sentence || tarot.factSentence);
+            }
+            const stateKey = tarot?.factLayerType || tarot?.stateKey;
+            const branch = tarot?.orientation === "逆位" ? "blocked" : "flowing";
+            const mapped = TAROT_STATE_MAP[stateKey]?.[branch];
+            if (mapped) return mapped;
+            if (tarot?.observation) return stripObservationPrefix(tarot.observation);
+            return "你正在辨認此刻真正推動你的水流";
+        }
+
+        function pickStableTemplate(list) {
+            const seed = new Date().toDateString().split("").reduce((acc, char) => acc + char.charCodeAt(0), 0);
+            return list[seed % list.length];
+        }
+
+        function extractAstroDomain(astro) {
+            if (!astro) return "未知水域";
+
+            const houseMatch = astro.palaceNameZh?.match(/第(\d+)宮/);
+            const houseNum = houseMatch ? Number(houseMatch[1]) : null;
+
+            if (houseNum && DOMAIN_MAP[houseNum]) {
+                return DOMAIN_MAP[houseNum];
+            }
+
+            return astro.palaceNameZh || "某個尚未命名的場域";
+        }
+
+        function extractZiweiTheme(ziwei) {
+            if (!ziwei) return "尚未命名的主題";
+
+            const vibe = ziwei.vibeTag?.toLowerCase() || "";
+
+            if (vibe.includes("creation")) return "創造與孕育";
+            if (vibe.includes("identity")) return "自我定位";
+            if (vibe.includes("relationship")) return "關係映照";
+            if (vibe.includes("resource")) return "資源與價值";
+            if (vibe.includes("career")) return "角色與方向";
+            if (vibe.includes("communication")) return "理解與交換";
+
+            return "當下正在發生的核心議題";
+        }
+
+        function extractTarotState(tarot) {
+            if (!tarot) return "你仍在觀測之中。";
+
+            const fact = tarot.factSentence || tarot.fact_sentence || tarot.observation || "";
+            const clean = fact
+                .replace(/^目前可觀察到的是——/, "")
+                .replace(/[。]/g, "");
+
+            const endings = [
+                `海面已經給出訊號：${clean}。`,
+                `你會逐漸意識到，${clean}。`,
+                `${clean}，這將影響你接下來的行動方向。`,
+                `這不是偶然——${clean}。`
+            ];
+
+            return pickStableTemplate(endings);
+        }
+
+        function generateFlowYearSentence({ astro, ziwei, tarot }) {
+            const domain = extractAstroDomain(astro);
+            const theme = extractZiweiTheme(ziwei);
+            const state = extractTarotState(tarot);
+
+            const templates = [
+                `此刻海面顯示——\n\n在「${domain}」的航道上，\n圍繞「${theme}」的流動仍在持續。\n\n${state}`,
+                `你正行駛在「${domain}」的水域。\n\n那些關於「${theme}」的訊號，\n開始逐漸浮上水面。\n\n${state}`,
+                `航道沒有改變，\n但水流正在改變。\n\n你仍在「${domain}」，\n但「${theme}」的重量開始不同。\n\n${state}`,
+                `海面並不平靜，\n只是你開始看懂它的節奏。\n\n在「${domain}」之中，\n「${theme}」正慢慢成形。\n\n${state}`
+            ];
+
+            return pickStableTemplate(templates);
+        }
+
+        function pickNarrativeTarot(tarotRows, themeKey, date = new Date(), options = {}) {
+            const preferredLayers = {
+                identity: ["identity_structure", "action_structure"],
+                safety: ["integration_structure", "boundary_structure"],
+                relationship: ["relation_structure", "boundary_structure"],
+                career: ["action_structure", "value_structure"],
+                resource: ["value_structure", "integration_structure"],
+                communication: ["action_structure", "relation_structure"],
+                creation: ["integration_structure", "action_structure"],
+                uncertainty: ["uncertainty_structure", "boundary_structure"],
+                transition: ["transition_structure", "integration_structure"],
+                general: ["action_structure", "integration_structure"]
+            };
+            const allowed = preferredLayers[themeKey] || preferredLayers.general;
+            const moonPhase = getMoonPhase(date);
+            const blockedPhases = new Set(["new", "last_quarter", "waning"]);
+            const seed = options.seed || getDateSeed(date);
+            const todayHouse = options.todayHouse || getTodayHouse(date);
+            const targetCard = getTarot(todayHouse, seed);
+            const allowedRows = tarotRows.filter((row) => allowed.includes(row.factLayerType));
+            const candidateRows = allowedRows.length ? allowedRows : tarotRows;
+            const selected =
+                candidateRows.find((row) => cleanText(row.cardName) === targetCard) ||
+                tarotRows.find((row) => cleanText(row.cardName) === targetCard) ||
+                candidateRows[seededIndex(candidateRows, seed + getSeedNumber(themeKey))] ||
+                tarotRows[0] ||
+                {};
+
+            return {
+                cardId: selected.cardId || selected.card_id || normalizeCardId(selected),
+                factLayerType: selected.factLayerType || "action_structure",
+                semanticType: selected.semanticType || deriveSemanticType(selected.factLayerType),
+                orientation: blockedPhases.has(moonPhase) ? "逆位" : "正位",
+                observation: blockedPhases.has(moonPhase) ? selected.blocked : selected.flowing,
+                factSentence: blockedPhases.has(moonPhase) ? selected.blocked : selected.flowing,
+                cardName: selected.cardName || "Tarot"
+            };
+        }
+
+        function generateFlowNarrative({ house, tarot, ziwei, date = new Date() }) {
+            const domain = getDomainLabel(house);
+            const state = getTarotStateText(tarot);
+            const theme = getZiweiThemeLabel(ziwei);
+            const moonPhase = getMoonPhase(date);
+            const moon = MOON_PHASE_MAP[moonPhase] || MOON_PHASE_MAP.new;
+
+            return [
+                "此刻海面顯示——",
+                "",
+                `在「${domain}」的航道上，`,
+                `圍繞「${theme}」的流動仍在持續。`,
+                "",
+                moon.text,
+                "",
+                "你會逐漸意識到，",
+                `${state}。`
+            ].join("\n");
+        }
+
+        function generateDailyInsight(data) {
+            return generateFlowYearSentence({
+                astro: data.house,
+                ziwei: data.ziwei,
+                tarot: data.tarot
+            });
+        }
+
+        function generateMonthlyInsight(data) {
+            return generateFlowNarrative(data).replace("此刻海面顯示——", "本月整體航道顯示——");
+        }
+
+        function generateYearlyInsight(data) {
+            return generateFlowNarrative(data).replace("此刻海面顯示——", "今年的航道主旋律是——");
+        }
+
+        function generateDailyStatus(data) {
+            const moon = MOON_PHASE_MAP[getMoonPhase(data?.date || new Date())] || MOON_PHASE_MAP.new;
+            return [
+                moon.tone,
+                getDomainLabel(data.house),
+                getZiweiThemeLabel(data.ziwei)
+            ];
+        }
+
+        function generateStatusBarText(data) {
+            return `今日航道動態：\n${generateDailyStatus(data).join("｜")}`;
+        }
+
+        function matchFogPosition(positionKey, row) {
+            const allowedLayers = FOG_STRUCTURE_RULES[positionKey] || [];
+            return allowedLayers.includes(row.factLayerType || "");
+        }
+
+        function groupTarotRowsByCard(tarotRows) {
+            const groups = new Map();
+            tarotRows.forEach((row) => {
+                const key = cleanId(row.cardId || row.cardName);
+                if (!key) return;
+                if (!groups.has(key)) {
+                    groups.set(key, {
+                        cardId: row.cardId,
+                        cardName: row.cardName,
+                        rows: []
+                    });
+                }
+                groups.get(key).rows.push(row);
+            });
+            return Array.from(groups.values());
+        }
+
+        function drawTarotCard(positionKey, tarotRows, usedCardIds, usedSemanticTypes, seedBase = getDateSeed()) {
+            const fogMeta = FOG_POSITIONS.find((item) => item.key === positionKey);
+            const allGroups = groupTarotRowsByCard(tarotRows);
+            const uniqueGroups = allGroups.filter((group) => !usedCardIds.has(group.cardId));
+            const candidateGroups = uniqueGroups.length ? uniqueGroups : allGroups;
+            const shuffledGroups = [...candidateGroups]
+                .map((group, index) => ({
+                    group,
+                    order: seededRandom(seedBase + getSeedNumber(group.cardId) + index)
+                }))
+                .sort((a, b) => a.order - b.order)
+                .map((item) => item.group);
+            let selectedCardGroup = null;
+            let eligibleRows = [];
+
+            for (const group of shuffledGroups) {
+                const matchingRows = group.rows.filter((row) =>
+                    matchFogPosition(positionKey, row) &&
+                    !usedSemanticTypes.has(row.semanticType || deriveSemanticType(row.factLayerType))
+                );
+                if (!matchingRows.length) {
+                    continue;
+                }
+                selectedCardGroup = group;
+                eligibleRows = matchingRows;
+                break;
+            }
+
+            if (!selectedCardGroup) {
+                throw new Error(`No tarot card found for fog position: ${positionKey}`);
+            }
+
+            const selectedStructure = eligibleRows[
+                seededIndex(eligibleRows, seedBase + getSeedNumber(`${selectedCardGroup.cardId}-${positionKey}`))
+            ];
+            usedCardIds.add(selectedCardGroup.cardId);
+            usedSemanticTypes.add(selectedStructure.semanticType || deriveSemanticType(selectedStructure.factLayerType));
+            const isUpright = seededRandom(seedBase + getSeedNumber(`${selectedCardGroup.cardId}-${positionKey}-orientation`)) >= 0.5;
+
+            return {
+                positionKey,
+                positionLabel: fogMeta.label,
+                positionDescription: fogMeta.description,
+                cardId: selectedStructure.cardId,
+                cardName: selectedStructure.cardName,
+                factLayerType: selectedStructure.factLayerType,
+                semanticType: selectedStructure.semanticType || deriveSemanticType(selectedStructure.factLayerType),
+                semanticProfile: selectedStructure.semanticProfile || buildSemanticProfile(selectedStructure.factLayerType),
+                factLayerLabel: FACT_LAYER_LABELS[selectedStructure.factLayerType] || selectedStructure.factLayerType,
+                orientation: isUpright ? "正位" : "逆位",
+                observation: isUpright ? selectedStructure.flowing : selectedStructure.blocked,
+                factSentence: isUpright ? selectedStructure.flowing : selectedStructure.blocked,
+                revealed: false
+            };
+        }
+
+        function getTarotSentenceKey(card) {
+            return cleanText(card?.factSentence || card?.observation || "");
+        }
+
+        function buildFogSpread(tarotRows) {
+            const usedSentences = ensureTarotSentenceCache();
+            window.usedTarotCards = new Set();
+            window.usedTarotCardsDate = getFogTodayKey();
+            const homeTarotCardId = cleanText(window.DB?.today?.tarotCardId || "");
+            if (homeTarotCardId) {
+                window.usedTarotCards.add(homeTarotCardId);
+            }
+            const maxAttempts = 5;
+            let lastSpread = null;
+
+            for (let attempt = 0; attempt < maxAttempts; attempt += 1) {
+                const usedCardIds = new Set(window.usedTarotCards);
+                const usedSemanticTypes = new Set();
+
+                try {
+                    const spread = FOG_POSITIONS.map((position, index) =>
+                        drawTarotCard(
+                            position.key,
+                            tarotRows,
+                            usedCardIds,
+                            usedSemanticTypes,
+                            getSeedNumber(`${getFogTodayKey()}-${attempt}-${index}-${position.key}`)
+                        )
+                    );
+                    lastSpread = spread;
+                    const usedSemantic = new Set();
+                    const sentences = new Set();
+                    const hasProfileOverlap = spread.some((card, index) => {
+                        const profile = card.semanticProfile || buildSemanticProfile(card.factLayerType);
+                        return spread.slice(index + 1).some((otherCard) =>
+                            semanticDistance(profile, otherCard.semanticProfile || buildSemanticProfile(otherCard.factLayerType)) > 1
+                        );
+                    });
+                    const hasDuplication = spread.some((card) => {
+                        const sentence = getTarotSentenceKey(card);
+                        const semantic = cleanText(card.semanticType || "");
+                        if (semantic && usedSemantic.has(semantic)) {
+                            return true;
+                        }
+                        if (semantic) {
+                            usedSemantic.add(semantic);
+                        }
+                        if (!sentence) return false;
+                        if (sentences.has(sentence) || usedSentences.has(sentence)) {
+                            return true;
+                        }
+                        sentences.add(sentence);
+                        return false;
+                    });
+
+                    if (!hasDuplication && !hasProfileOverlap) {
+                        spread.forEach((card) => {
+                            const cardId = cleanText(card.cardId || card.card_id || "");
+                            if (cardId) {
+                                window.usedTarotCards.add(cardId);
+                            }
+                        });
+                        spread.forEach((card) => {
+                            const sentence = getTarotSentenceKey(card);
+                            if (sentence) usedSentences.add(sentence);
+                        });
+                        return spread;
+                    }
+                } catch (error) {
+                    if (attempt === maxAttempts - 1) {
+                        console.warn("Fog semantic draw exhausted retries.", error);
+                    }
+                }
+            }
+
+            if (lastSpread) {
+                lastSpread.forEach((card) => {
+                    const cardId = cleanText(card.cardId || card.card_id || "");
+                    if (cardId) {
+                        window.usedTarotCards.add(cardId);
+                    }
+                });
+                lastSpread.forEach((card) => {
+                    const sentence = getTarotSentenceKey(card);
+                    if (sentence) usedSentences.add(sentence);
+                });
+                return lastSpread;
+            }
+
+            throw new Error("Unable to build fog spread without semantic duplication.");
+        }
+
+        function buildBookHtml(book) {
+            debugLog("system", {
+                stage: "BOOK COVER",
+                cover: book.cover
+            });
+
+            return `
+                <a href="${escapeHtml(book.link || book.url || "#")}" target="_blank" rel="noopener noreferrer" class="book-item">
+                    <div class="book-cover" style="background-image:url('${escapeHtml(book.cover || "")}')"><img src="${escapeHtml(book.cover || "")}" alt="${escapeHtml(book.title || book.name || "book cover")}" style="width:100%; height:100%; object-fit:cover; display:block;"></div>
+                    <div style="font-size:0.9rem; color:#E0E6ED;">
+                        <div style="font-weight:bold; margin-bottom:4px;">${escapeHtml(book.title || book.name || "")}</div>
+                        <div style="font-size:0.7rem; color:var(--text-secondary);">推薦閱讀</div>
+                    </div>
+                </a>`;
+        }
+
+        function generateFogSummary(spread) {
+            if (!spread || spread.length < 3) {
+                return "航道仍在解析中。";
+            }
+
+            return "目前整體航道顯示，你正站在「" +
+                (spread[0]?.positionLabel || "") +
+                "」，受到「" +
+                (spread[1]?.positionLabel || "") +
+                "」的牽動，正逐漸朝「" +
+                (spread[2]?.positionLabel || "") +
+                "」靠近。";
+        }
+
+        function getFogTodayKey() {
+            return new Date().toISOString().slice(0, 10);
+        }
+
+        function getStoredFogState() {
+            try {
+                const raw = localStorage.getItem("flowyear_fog_spread");
+                return raw ? JSON.parse(raw) : null;
+            } catch (error) {
+                console.warn("Fog state parse failed.", error);
+                return null;
+            }
+        }
+
+        function clearStoredFogState() {
+            localStorage.removeItem("flowyear_fog_spread");
+            localStorage.removeItem("flowyear_fog_last_draw");
+        }
+
+        function persistFogState() {
+            if (!window.currentFogSpread || !window.currentFogSpread.length) return;
+            const revealed = (window.DB?.fog?.revealed || window.currentFogSpread.map(() => false)).map(Boolean);
+            const today = getFogTodayKey();
+            localStorage.setItem("flowyear_fog_spread", JSON.stringify({
+                date: today,
+                spread: window.currentFogSpread,
+                revealed
+            }));
+            localStorage.setItem("flowyear_fog_last_draw", today);
+        }
+
+        function loadFogStateFromStorage() {
+            const today = getFogTodayKey();
+            const stored = getStoredFogState();
+            const lastDraw = localStorage.getItem("flowyear_fog_last_draw");
+
+            if (stored?.date === today && Array.isArray(stored.spread) && stored.spread.length === 3) {
+                const revealed = Array.isArray(stored.revealed)
+                    ? stored.revealed.slice(0, stored.spread.length).map(Boolean)
+                    : stored.spread.map(() => false);
+                window.fogDrawnToday = true;
+                window.currentFogSpread = stored.spread;
+                if (window.DB?.fog) {
+                    window.DB.fog.currentSpread = stored.spread;
+                    window.DB.fog.revealed = revealed;
+                }
+                return true;
+            }
+
+            if ((stored && stored.date !== today) || (lastDraw === today && !stored)) {
+                clearStoredFogState();
+            }
+
+            window.fogDrawnToday = false;
+            window.currentFogSpread = null;
+            if (window.DB?.fog) {
+                window.DB.fog.currentSpread = null;
+                window.DB.fog.revealed = [];
+            }
+            return false;
+        }
+
+        function buildFogCardInnerHtml(card, revealed) {
+            if (!revealed) {
+                return `
+                    <div class="fog-role">${escapeHtml(card.positionLabel)}</div>
+                    <div class="fog-meaning">輕觸以觀測</div>
+                `;
+            }
+
+            return `
+                <div class="fog-role">${escapeHtml(card.positionLabel)}</div>
+                <div class="fog-slot">${escapeHtml(card.positionDescription)}</div>
+                <div class="fog-name">${escapeHtml(card.cardName)}</div>
+                <div class="fog-state">${escapeHtml(card.orientation === "正位" ? "Flowing" : "Blocked")}</div>
+                <div class="fog-observation">${escapeHtml(card.observation)}</div>
+            `;
+        }
+
+        function getFogActionButton() {
+            return document.querySelector("#modal-fog .ge-btn");
+        }
+
+        function setFogDrawButtonState() {
+            const btn = getFogActionButton();
+            if (!btn) return;
+            btn.disabled = false;
+            btn.innerText = "抽三張霧牌";
+            btn.onclick = () => {
+                window.UI.drawFogSpread();
+            };
+        }
+
+        function setFogCompletedState() {
+            const btn = getFogActionButton();
+            persistFogState();
+            if (btn) {
+                btn.disabled = false;
+                btn.innerText = "返回航道";
+                btn.onclick = () => {
+                    window.UI.closeModal("modal-fog");
+                };
+            }
+        }
+
+        function getFogNarrative(lighthouseCard) {
+            if (!lighthouseCard) return null;
+
+            const factType = cleanText(lighthouseCard.factLayerType || "").toLowerCase().trim();
+            const normalizedFactType = normalizeSemanticTag(factType);
+            const source = window.DATA?.fogTransitions || window.DB?.fogTransitions || [];
+            const match = source.find((row) => {
+                if (!row?.active) return false;
+                const key = normalizeSemanticTag(row.stage_key || row.stageKey);
+                return key.includes(normalizedFactType);
+            });
+
+            debugLog("fog", {
+                factType,
+                normalizedFactType,
+                matched: match
+            });
+            return match || null;
+        }
+
+        function buildFogGuidanceText(lighthouseCard, narrative) {
+            const parts = [
+                narrative?.factSentence || lighthouseCard?.factSentence || lighthouseCard?.observation || "航道仍在解析中。"
+            ];
+
+            if (narrative?.bookName) {
+                parts.push(`《${narrative.bookName}》`);
+            }
+
+            if (narrative?.quote) {
+                parts.push(`「${narrative.quote}」`);
+            }
+
+            return parts.join("\n");
+        }
+
+        function generateFogModule({ ship, undertow, lighthouse }) {
+            function soften(text) {
+                return stripObservationPrefix(text)
+                    .replace(/你正在/g, "某個變化正在形成")
+                    .replace(/你開始/g, "某些東西開始出現");
+            }
+
+            return {
+                opening: "海面沒有完全平靜。",
+                surface: soften(ship.fact),
+                undercurrent: soften(undertow.fact),
+                direction: soften(lighthouse.fact),
+                closing: "有些東西尚未被說出，但已經在那裡了。"
+            };
+        }
+
+        function renderFogModuleToText(module) {
+            return [
+                module.opening,
+                "",
+                module.surface,
+                "",
+                "在水面之下，",
+                module.undercurrent,
+                "",
+                "而遠方，",
+                module.direction,
+                "",
+                module.closing
+            ].join("\n");
+        }
+
+        function generateFogNarrative({ ship, undertow, lighthouse }) {
+            return renderFogModuleToText(generateFogModule({ ship, undertow, lighthouse }));
+        }
+
+        function checkAllRevealed(cards) {
+            return Boolean(cards) && cards.length === 3 && cards.every((card) => card.revealed === true);
+        }
+
+        function buildDbFromSource(source) {
+            const now = new Date();
+            ensureTarotSentenceCache();
+            ensureTarotCardCache().clear();
+            initBookMeta({ books: source.books || [], booksSkill: source.booksSkill || [] });
+            const monthIndex = now.getMonth();
+            const userId = getUserId();
+            const year = now.getFullYear();
+            const month = now.getMonth() + 1;
+            const yearlySeed = `${userId}-${year}`;
+            const monthlySeed = `${userId}-${year}-${month}`;
+            const todayHouse = getTodayHouse(now);
+            const todayHouseIndex = COSMIC_SEQUENCE.indexOf(todayHouse);
+            const todayAstroId = ASTRO_MONTH_IDS[todayHouseIndex >= 0 ? todayHouseIndex : monthIndex];
+            const astroRows = (source.astroRows || []).filter((row) => cleanText(row.status || "active").toLowerCase() !== "inactive");
+            const ziweiRows = (source.ziweiRows || []).filter((row) => cleanText(row.status || "active").toLowerCase() !== "inactive");
+            const tarotCards = source.tarotCards || [];
+            const tarotFacts = source.tarotFacts || [];
+            const fogTransitions = (source.fogTransitions || []).filter((row) => row.active);
+            const quotes = (source.quotes || []).filter((row) => row.active);
+            const booksSkill = (source.booksSkill || []).filter((row) => row.active);
+            debugLog("system", {
+                stage: "DATA LOAD",
+                fogTransitions: fogTransitions.length,
+                quotes: quotes.length,
+                booksSkill: booksSkill.length
+            });
+
+            const safeAstroRows = astroRows.length ? astroRows : FALLBACK_SOURCE_ROWS.astro;
+            const safeZiweiRows = ziweiRows.length ? ziweiRows : FALLBACK_SOURCE_ROWS.ziwei;
+            const safeTarotCards = tarotCards.length ? tarotCards : buildFallbackTarotCards();
+            const safeTarotFacts = tarotFacts.length ? tarotFacts : buildFallbackTarotFacts();
+            const safeTarotRows = buildTarotRows(safeTarotCards, safeTarotFacts);
+
+            const astroYearRows = pickRepresentativeRows(safeAstroRows, 3);
+            const ziweiYearRows = pickRepresentativeRows(safeZiweiRows, 3);
+            const astroTheme = deriveDominantTheme(astroYearRows);
+            const ziweiTheme = deriveDominantTheme(ziweiYearRows);
+
+            const astroMonthRow = pickMonthlyFocus(safeAstroRows, ASTRO_MONTH_IDS[monthIndex]);
+            const todayAstroRow = pickMonthlyFocus(safeAstroRows, todayAstroId);
+            const ziweiMonthRow = pickMonthlyFocus(safeZiweiRows, ZIWEI_MONTH_IDS[monthIndex]);
+            const ziweiFact = getZiweiFact(safeZiweiRows, safeGet(ziweiMonthRow, "palace_id", safeGet(ziweiMonthRow, "palaceId")));
+            const dailyTarot = pickNarrativeTarot(safeTarotRows, detectTheme(ziweiMonthRow), now, {
+                todayHouse,
+                seed: getDateSeed(now)
+            });
+            const tarotState = dailyTarot.orientation;
+            const tarotFact = getTarotFact(dailyTarot, tarotState, safeTarotFacts);
+            debugLog("system", {
+                stage: "NARRATIVE INPUT",
+                ziweiMatch: ziweiFact,
+                tarotMatch: tarotFact
+            });
+
+            const ziweiText =
+                ziweiFact?.fact_sentence ||
+                ziweiFact?.factSentence ||
+                "（航道尚未解析）";
+
+            const tarotText =
+                tarotFact?.fact_sentence ||
+                tarotFact?.factSentence ||
+                fallbackTarotText(dailyTarot, tarotState);
+            if (tarotText) {
+                ensureTarotSentenceCache().add(cleanText(tarotText));
+            }
+            const dailyNarrativeInput = {
+                house: todayAstroRow,
+                tarot: {
+                    ...dailyTarot,
+                    fact_sentence: tarotFact?.fact_sentence || tarotFact?.factSentence || null
+                },
+                ziwei: ziweiFact || ziweiMonthRow,
+                date: now
+            };
+            const yearAstroNarrativeInput = {
+                house: astroYearRows[0] || astroMonthRow,
+                tarot: pickNarrativeTarot(safeTarotRows, astroTheme, now),
+                ziwei: { themeKey: astroTheme },
+                date: now
+            };
+            const yearZiweiNarrativeInput = {
+                house: ziweiYearRows[0] || ziweiMonthRow,
+                tarot: pickNarrativeTarot(safeTarotRows, ziweiTheme, now),
+                ziwei: { themeKey: ziweiTheme },
+                date: now
+            };
+            const monthAstroNarrativeInput = {
+                house: astroMonthRow,
+                tarot: pickNarrativeTarot(safeTarotRows, detectTheme(astroMonthRow), now),
+                ziwei: { themeKey: detectTheme(astroMonthRow) },
+                date: now
+            };
+            const monthZiweiNarrativeInput = {
+                house: ziweiMonthRow,
+                tarot: pickNarrativeTarot(safeTarotRows, detectTheme(ziweiMonthRow), now),
+                ziwei: ziweiMonthRow,
+                date: now
+            };
+            const astroYearProfile = buildSemanticProfile(yearAstroNarrativeInput.tarot.factLayerType, astroTheme);
+            const ziweiYearProfile = buildSemanticProfile(yearZiweiNarrativeInput.tarot.factLayerType, ziweiTheme);
+            const astroMonthProfile = buildSemanticProfile(monthAstroNarrativeInput.tarot.factLayerType, detectTheme(astroMonthRow));
+            const ziweiMonthProfile = buildSemanticProfile(monthZiweiNarrativeInput.tarot.factLayerType, detectTheme(ziweiMonthRow));
+            const astroYearQuote = getQuote(astroYearProfile, `${yearlySeed}-astro-quote`);
+            const ziweiYearQuote = getQuote(ziweiYearProfile, `${yearlySeed}-ziwei-quote`);
+            const astroMonthQuote = getQuote(astroMonthProfile, `${monthlySeed}-astro-quote`);
+            const ziweiMonthQuote = getQuote(ziweiMonthProfile, `${monthlySeed}-ziwei-quote`);
+            const yearContent = getYearContent();
+            const astroYearBook = getBookRecommendation(astroYearProfile, `${yearlySeed}-astro-book`) || {
+                title: "目前訊號尚未穩定。",
+                url: "",
+                link: ""
+            };
+            const ziweiYearBook = getBookRecommendation(ziweiYearProfile, `${yearlySeed}-ziwei-book`) || {
+                title: "目前訊號尚未穩定。",
+                url: "",
+                link: ""
+            };
+            debugLog("system", {
+                stage: "MONTH QUOTE",
+                astroMonthQuote
+            });
+            return {
+                meta: {
+                    usingFallback: source.usingFallback,
+                    sourceLabel: source.usingFallback ? "Local fallback" : "Google Sheets",
+                    monthIndex,
+                    statusLines: generateDailyStatus(dailyNarrativeInput),
+                    statusText: generateStatusBarText(dailyNarrativeInput)
+                },
+                tarotRows: safeTarotRows,
+                tarotCards: safeTarotCards,
+                tarotFacts: safeTarotFacts,
+                ziweiData: safeZiweiRows,
+                fogTransitions,
+                quotes,
+                booksSkill,
+                books: source.books || [],
+                sequence: source.sequence || [],
+                today: {
+                    quote: generateDailyInsight(dailyNarrativeInput),
+                    tarotCardId: dailyNarrativeInput.tarot.cardId || normalizeCardId(dailyNarrativeInput.tarot),
+                    tarotSentence: tarotText,
+                    cards: [
+                        {
+                            type: "ASTRO",
+                            title: cleanText(todayAstroRow.palaceNameZh) || "今日星盤",
+                            text: normalizeObservation(todayAstroRow.factSentence)
+                        },
+                        {
+                            type: "ZIWEI",
+                            title: cleanText(ziweiMonthRow.palaceNameZh) || "本月命宮",
+                            text: ziweiText
+                        },
+                        {
+                            type: "TAROT",
+                            title: `${dailyNarrativeInput.tarot.cardName}｜${dailyNarrativeInput.tarot.orientation}`,
+                            text: tarotText
+                        }
+                    ]
+                },
+                year: {
+                    astro: {
+                        axis: generateYearlyInsight(yearAstroNarrativeInput),
+                        observations: astroYearRows.map((row) => normalizeObservation(row.factSentence)).slice(0, 3),
+                        rhythm: deriveRhythm(astroYearRows),
+                        yearContent,
+                        book: astroYearBook
+                    },
+                    ziwei: {
+                        axis: generateYearlyInsight(yearZiweiNarrativeInput),
+                        observations: ziweiYearRows.map((row) => normalizeObservation(row.factSentence)).slice(0, 3),
+                        rhythm: deriveRhythm(ziweiYearRows),
+                        yearContent,
+                        book: ziweiYearBook
+                    }
+                },
+                month: {
+                    astro: {
+                        sentence: generateMonthlyInsight(monthAstroNarrativeInput),
+                        translation: normalizeObservation(astroMonthRow.factSentence),
+                        transits: generateDailyStatus(monthAstroNarrativeInput),
+                        transitNote: "本月觀測已改由潮汐狀態、主要場域與核心議題構成，不再使用假宮位資料。",
+                        quote: astroMonthQuote?.quote || "",
+                        source: astroMonthQuote?.source || "",
+                        link: astroMonthQuote?.link || "#"
+                    },
+                    ziwei: {
+                        sentence: generateMonthlyInsight(monthZiweiNarrativeInput),
+                        translation: normalizeObservation(ziweiMonthRow.factSentence),
+                        transits: generateDailyStatus(monthZiweiNarrativeInput),
+                        transitNote: "本月觀測已改由潮汐狀態、主要場域與核心議題構成，不再使用假宮位資料。",
+                        quote: ziweiMonthQuote?.quote || "",
+                        source: ziweiMonthQuote?.source || "",
+                        link: ziweiMonthQuote?.link || "#"
+                    }
+                },
+                fog: {
+                    currentSpread: null,
+                    revealed: []
+                }
+            };
+        }
+
+        function buildFallbackDb() {
+            return buildDbFromSource({
+                astroRows: FALLBACK_SOURCE_ROWS.astro,
+                ziweiRows: FALLBACK_SOURCE_ROWS.ziwei,
+                tarotCards: buildFallbackTarotCards(),
+                tarotFacts: buildFallbackTarotFacts(),
+                fogTransitions: [],
+                quotes: [],
+                booksSkill: [],
+                usingFallback: true
+            });
+        }
+
+        const DataStore = {
+            async fetchJson(url) {
+                const response = await fetch(url, { cache: "no-store" });
+                if (!response.ok) {
+                    throw new Error(`Fetch failed: ${response.status}`);
+                }
+                return response.json();
+            },
+
+            async fetchText(url) {
+                const response = await fetch(url, { cache: "no-store" });
+                if (!response.ok) {
+                    throw new Error(`Fetch failed: ${response.status}`);
+                }
+                const text = await response.text();
+
+                if (isHTML(text)) {
+                    debugLog("system", {
+                        stage: "CSV ERROR",
+                        message: "Got HTML instead of CSV",
+                        url
+                    });
+                    return "";
+                }
+
+                return text;
+            },
+
+            async bootstrap() {
+                try {
+                    const [astro, ziwei, tarotCards, tarotFacts, booksRes, quotesRes, skillRes, fogRes] = await Promise.allSettled([
+                        this.fetchJson(SHEET_API.astro),
+                        this.fetchJson(SHEET_API.ziwei),
+                        this.fetchJson(SHEET_API.tarotCards),
+                        this.fetchJson(SHEET_API.tarotFacts),
+                        this.fetchText(SHEET_API.books),
+                        this.fetchText(SHEET_API.quotes),
+                        this.fetchText(SHEET_API.booksSkill),
+                        this.fetchText(SHEET_API.fog)
+                    ]);
+                    const books = booksRes.status === "fulfilled" ? parseCSV(booksRes.value).map(normalizeRow) : [];
+                    const quotes = quotesRes.status === "fulfilled" ? parseCSV(quotesRes.value).map(normalizeRow) : [];
+                    const booksSkill = skillRes.status === "fulfilled" ? parseCSV(skillRes.value).map(normalizeRow) : [];
+                    const fogTransitions = fogRes.status === "fulfilled" ? parseCSV(fogRes.value).map(normalizeRow) : [];
+
+                    debugLog("system", {
+                        stage: "DATA LOAD",
+                        books: books.length,
+                        quotes: quotes.length,
+                        booksSkill: booksSkill.length,
+                        fogTransitions: fogTransitions.length
+                    });
+
+                    this.data = {
+                        books,
+                        quotes,
+                        booksSkill,
+                        fogTransitions
+                    };
+
+                    initBookMeta({ books, booksSkill });
+
+                    window.DB = buildDbFromSource({
+                        astroRows: astro.status === "fulfilled" ? astro.value.map(mapAstroRow) : [],
+                        ziweiRows: ziwei.status === "fulfilled" ? ziwei.value.map(mapZiweiRow) : [],
+                        tarotCards: tarotCards.status === "fulfilled" ? tarotCards.value.map(mapTarotCardRow) : [],
+                        tarotFacts: tarotFacts.status === "fulfilled" ? tarotFacts.value.map(mapTarotFactRow) : [],
+                        fogTransitions: fogTransitions.map(mapFogRow),
+                        quotes: quotes.map(mapQuoteRow),
+                        booksSkill: booksSkill.map(mapBookSkillRow),
+                        sequence: [],
+                        books,
+                        usingFallback: [astro, ziwei, tarotCards, tarotFacts, booksRes, quotesRes, skillRes, fogRes].some((result) => result.status !== "fulfilled")
+                    });
+                } catch (error) {
+                    console.error("Google Sheets load failed, using fallback.", error);
+                    this.data = {
+                        books: [],
+                        quotes: [],
+                        booksSkill: [],
+                        fogTransitions: []
+                    };
+                    window.DB = buildFallbackDb();
+                }
+                window.DATA = window.DB;
+                return window.DB;
+            }
+        };
+
+        window.DB = buildFallbackDb();
+        window.DATA = window.DB;
+        window.fogDrawnToday = false;
+        window.usedTarotSentences = new Set();
+        window.usedTarotSentencesDate = getFogTodayKey();
+
+        window.UI = {
+            init: async () => {
+                await DataStore.bootstrap();
+                loadFogStateFromStorage();
+                UI.renderTimeline();
+                UI.renderMonthTimeline();
+                UI.renderContent();
+                UI.renderFogSpread();
+                UI.activateVisuals();
+            },
+
+            activateVisuals: () => {
+                const month = new Date().getMonth();
+                const anglePerMonth = 30;
+                const sunAngle = month * anglePerMonth;
+                const rad = (sunAngle - 90) * (Math.PI / 180);
+                const sunX = 50 + 38 * Math.cos(rad);
+                const sunY = 50 + 38 * Math.sin(rad);
+                const sunEl = document.getElementById("real-sun");
+                if (sunEl) {
+                    sunEl.setAttribute("cx", sunX);
+                    sunEl.setAttribute("cy", sunY);
+                }
+
+                const ziweiMap = [
+                    { x: 16.25, y: 83.75 }, { x: 16.25, y: 61.25 }, { x: 16.25, y: 38.75 }, { x: 16.25, y: 16.25 },
+                    { x: 38.75, y: 16.25 }, { x: 61.25, y: 16.25 }, { x: 83.75, y: 16.25 }, { x: 83.75, y: 38.75 },
+                    { x: 83.75, y: 61.25 }, { x: 83.75, y: 83.75 }, { x: 61.25, y: 83.75 }, { x: 38.75, y: 83.75 }
+                ];
+                const target = ziweiMap[month];
+                const highlightEl = document.getElementById("active-palace-highlight");
+                const monthHighlightEl = document.getElementById("month-ziwei-active");
+                [highlightEl, monthHighlightEl].forEach((element) => {
+                    if (!element || !target) return;
+                    element.setAttribute("x", target.x - 11.25);
+                    element.setAttribute("y", target.y - 11.25);
+                    element.setAttribute("fill-opacity", "0.3");
+                });
+            },
+
+            renderTimeline: () => {
+                const currentMonth = window.DB.meta.monthIndex;
+                document.getElementById("main-timeline").innerHTML = MONTHS.map((month, index) => (
+                    `<div class="month-tick ${index === currentMonth ? "active" : ""}">${month}</div>`
+                )).join("");
+            },
+
+            renderMonthTimeline: () => {
+                const currentMonth = window.DB.meta.monthIndex;
+                document.getElementById("month-modal-timeline").innerHTML = `
+                    <div style="font-family:'Playfair Display'; font-size:0.9rem; color:var(--accent-gold); font-weight:bold; margin-right:5px;">2026</div>
+                    ${MONTHS.map((month, index) => `<div class="month-tick ${index === currentMonth ? "active" : ""}">${month}</div>`).join("")}
+                `;
+            },
+
+            renderContent: () => {
+                const data = window.DB;
+                const statusBar = document.getElementById("status-bar");
+                statusBar.innerText = data.meta.statusText || `今日航道動態：\n${(data.meta.statusLines || []).join("｜")}`;
+                statusBar.classList.toggle("is-fallback", data.meta.usingFallback);
+
+                document.getElementById("daily-quote").innerText = data.today.quote;
+                document.getElementById("today-cards-area").innerHTML = data.today.cards.map((card) => `
+                    <div class="card" data-type="${escapeHtml(card.type)}">
+                        <span class="card-label">${escapeHtml(card.type)} OBSERVER</span>
+                        <div class="card-title">${escapeHtml(card.title)}</div>
+                        <div class="card-text">${escapeHtml(card.text)}</div>
+                    </div>
+                `).join("");
+
+                UI.renderYearSection("year-astro", data.year.astro);
+                UI.renderYearSection("year-ziwei", data.year.ziwei);
+                UI.renderMonthSection("month-astro", data.month.astro, "var(--accent-gold)");
+                UI.renderMonthSection("month-ziwei", data.month.ziwei, "var(--sys-ziwei)");
+            },
+
+            renderYearSection: (prefix, data) => {
+                const rhythmEl = document.getElementById(`${prefix}-rhythm`);
+                const axisEl = document.getElementById(`${prefix}-axis`);
+                const listEl = document.getElementById(`${prefix}-list`);
+                const bookEl = document.getElementById(`${prefix}-book`);
+                const yearContent = data.yearContent;
+
+                if (yearContent) {
+                    axisEl.innerHTML = `
+                        <div class="year-block">
+                            <div class="year-rhythm">年度節奏：${escapeHtml(yearContent.fact || "")}</div>
+                            <div class="year-quote">${yearContent.quote ? `“${escapeHtml(yearContent.quote)}”` : ""}${yearContent.book ? ` — 《${yearContent.link ? `<a href="${escapeHtml(yearContent.link)}" target="_blank" rel="noopener noreferrer">${escapeHtml(yearContent.book)}</a>` : escapeHtml(yearContent.book)}》` : ""}</div>
+                        </div>`;
+                    listEl.innerHTML = data.observations.map((observation) => (
+                        `<div class="obs-item">${escapeHtml(observation)}</div>`
+                    )).join("");
+                    rhythmEl.textContent = data.rhythm;
+                    bookEl.innerHTML = buildBookHtml(data.book);
+                } else {
+                    axisEl.innerText = data.axis;
+                    listEl.innerHTML = data.observations.map((observation) => (
+                        `<div class="obs-item">${escapeHtml(observation)}</div>`
+                    )).join("");
+                    rhythmEl.innerText = data.rhythm;
+                    bookEl.innerHTML = buildBookHtml(data.book);
+                }
+                rhythmEl.onclick = null;
+                rhythmEl.style.border = "none";
+                rhythmEl.style.background = "transparent";
+                rhythmEl.style.padding = "0";
+                rhythmEl.style.cursor = "default";
+                rhythmEl.style.pointerEvents = "none";
+            },
+
+            renderMonthSection: (prefix, data) => {
+                const transitNoteEl = document.getElementById(`${prefix}-transit-note`);
+                const linkEl = document.getElementById(`${prefix}-link`);
+                document.getElementById(`${prefix}-sentence`).innerText = data.sentence;
+                document.getElementById(`${prefix}-transits`).innerHTML = data.transits.map((transit) => (
+                    `<div class="transit-item">${escapeHtml(typeof transit === "string"
+                        ? transit
+                        : `${transit.planet} → 第${transit.house}宮（${transit.label}）`)}</div>`
+                )).join("");
+                transitNoteEl.innerText = "";
+                transitNoteEl.style.display = "none";
+                document.getElementById(`${prefix}-translation`).innerText = data.translation;
+                document.getElementById(`${prefix}-quote`).textContent = data.quote || "";
+                document.getElementById(`${prefix}-source`).textContent = data.source || "";
+                linkEl.href = data.link || "#";
+                console.log("LINK FIXED:", linkEl.href);
+            },
+
+            ensureFogHint: () => {
+                const fogBoard = document.getElementById("fog-board");
+                if (!fogBoard || document.getElementById("fog-structure-hint")) return;
+                const hint = document.createElement("div");
+                hint.id = "fog-structure-hint";
+                hint.textContent = "船 → 暗流 → 燈塔（現在 → 影響 → 下一步）";
+                hint.style.textAlign = "center";
+                hint.style.color = "rgba(224, 230, 237, 0.72)";
+                hint.style.fontSize = "0.82rem";
+                hint.style.letterSpacing = "0.05em";
+                hint.style.lineHeight = "1.6";
+                hint.style.margin = "0 0 14px 0";
+                fogBoard.parentNode.insertBefore(hint, fogBoard);
+            },
+
+            renderFogSpread: () => {
+                const spread = window.currentFogSpread;
+                const fogBoard = document.getElementById("fog-board");
+                const guidanceText = document.getElementById("fog-guidance-text");
+                const revealed = window.DB?.fog?.revealed || [];
+                const cards = (spread || []).map((card, index) => ({
+                    ...card,
+                    revealed: Boolean(revealed[index])
+                }));
+
+                if (fogBoard && !document.getElementById("fog-structure-hint")) {
+                    const hint = document.createElement("div");
+                    hint.id = "fog-structure-hint";
+                    hint.textContent = "船 → 暗流 → 燈塔（現在 → 影響 → 下一步）";
+                    hint.style.textAlign = "center";
+                    hint.style.color = "rgba(224, 230, 237, 0.72)";
+                    hint.style.fontSize = "0.82rem";
+                    hint.style.letterSpacing = "0.05em";
+                    hint.style.lineHeight = "1.6";
+                    hint.style.margin = "0 0 14px 0";
+                    fogBoard.parentNode.insertBefore(hint, fogBoard);
+                }
+
+                if (!spread) {
+                    fogBoard.innerHTML = FOG_POSITIONS.map((position) => `
+                        <div class="fog-card placeholder">
+                            <div class="fog-role">${escapeHtml(position.label)}</div>
+                            <div class="fog-slot">${escapeHtml(position.description)}</div>
+                            <div style="font-size:2rem; color:rgba(110, 231, 183, 0.65);">?</div>
+                        </div>
+                    `).join("");
+                    guidanceText.innerText = "";
+                    setFogDrawButtonState();
+                    return;
+                }
+
+                fogBoard.innerHTML = cards.map((card, index) => `
+                    <div class="fog-card${card.revealed ? " revealed" : ""}" data-fog-index="${index}" data-revealed="${card.revealed ? "true" : "false"}"${card.revealed ? "" : ` role="button" tabindex="0"`} aria-label="${escapeHtml(card.positionLabel)}">
+                        ${buildFogCardInnerHtml(card, card.revealed)}
+                    </div>
+                `).join("");
+
+                fogBoard.querySelectorAll("[data-fog-index]").forEach((cardEl) => {
+                    if (cardEl.dataset.revealed === "true") {
+                        cardEl.style.cursor = "default";
+                        cardEl.removeAttribute("role");
+                        cardEl.removeAttribute("tabindex");
+                        return;
+                    }
+                    const index = Number(cardEl.getAttribute("data-fog-index"));
+                    cardEl.style.cursor = "pointer";
+                    cardEl.addEventListener("click", () => UI.revealFogCard(index));
+                    cardEl.addEventListener("keydown", (event) => {
+                        if (event.key === "Enter" || event.key === " ") {
+                            event.preventDefault();
+                            UI.revealFogCard(index);
+                        }
+                    });
+                });
+
+                if (checkAllRevealed(cards)) {
+                    const fogModule = generateFogModule({
+                        ship: { fact: cards[0]?.factSentence || cards[0]?.observation || "" },
+                        undertow: { fact: cards[1]?.factSentence || cards[1]?.observation || "" },
+                        lighthouse: { fact: cards[2]?.factSentence || cards[2]?.observation || "" }
+                    });
+                    const narrative = renderFogModuleToText(fogModule);
+                    guidanceText.innerText = narrative;
+                    debugLog("system", {
+                        stage: "FOG COMPLETE",
+                        cards: cards.map((card) => ({
+                            role: card.positionKey || card.role,
+                            card: card.cardName,
+                            state: card.orientation || card.state,
+                            type: card.factLayerType,
+                            semantic: card.semanticType
+                        }))
+                    });
+                    debugLog("system", {
+                        stage: "FOG MODULE",
+                        module: fogModule
+                    });
+                    debugLog("system", {
+                        stage: "FOG NARRATIVE",
+                        type: "descriptive",
+                        narrative
+                    });
+                    setFogCompletedState();
+                } else {
+                    guidanceText.innerText = "觀測進行中…";
+                    setFogDrawButtonState();
+                }
+            },
+
+            drawFogSpread: () => {
+                if (window.fogDrawnToday) return;
+                ensureTarotSentenceCache().clear();
+                const homeTarotSentence = cleanText(window.DB?.today?.tarotSentence || "");
+                if (homeTarotSentence) {
+                    ensureTarotSentenceCache().add(homeTarotSentence);
+                }
+                const spread = buildFogSpread(window.DB.tarotRows);
+                window.DB.fog.currentSpread = spread;
+                window.DB.fog.revealed = spread.map(() => false);
+                window.currentFogSpread = spread;
+                window.fogDrawnToday = true;
+                persistFogState();
+                UI.renderFogSpread();
+            },
+
+            revealFogCard: (index) => {
+                const spread = window.currentFogSpread;
+                if (!spread || !spread[index]) return;
+                const fogBoard = document.getElementById("fog-board");
+                const card = spread[index];
+                const cardEl = fogBoard ? fogBoard.querySelector(`[data-fog-index="${index}"]`) : null;
+                if (!cardEl || cardEl.dataset.revealed !== "false") return;
+
+                if (window.DB?.fog?.revealed) {
+                    window.DB.fog.revealed[index] = true;
+                }
+                spread[index].revealed = true;
+                cardEl.dataset.revealed = "true";
+                cardEl.classList.add("revealed");
+                cardEl.removeAttribute("role");
+                cardEl.removeAttribute("tabindex");
+                cardEl.style.cursor = "default";
+                cardEl.innerHTML = buildFogCardInnerHtml(card, true);
+
+                persistFogState();
+                const cards = spread.map((item, cardIndex) => ({
+                    ...item,
+                    revealed: Boolean(window.DB?.fog?.revealed?.[cardIndex])
+                }));
+                if (checkAllRevealed(cards)) {
+                    const fogModule = generateFogModule({
+                        ship: { fact: cards[0]?.factSentence || cards[0]?.observation || "" },
+                        undertow: { fact: cards[1]?.factSentence || cards[1]?.observation || "" },
+                        lighthouse: { fact: cards[2]?.factSentence || cards[2]?.observation || "" }
+                    });
+                    const narrative = renderFogModuleToText(fogModule);
+                    const guidance = document.getElementById("fog-guidance-text");
+                    if (guidance) {
+                        guidance.innerText = narrative;
+                    }
+                    debugLog("system", {
+                        stage: "FOG COMPLETE",
+                        cards: cards.map((item) => ({
+                            role: item.positionKey || item.role,
+                            card: item.cardName,
+                            state: item.orientation || item.state,
+                            type: item.factLayerType,
+                            semantic: item.semanticType
+                        }))
+                    });
+                    debugLog("system", {
+                        stage: "FOG MODULE",
+                        module: fogModule
+                    });
+                    debugLog("system", {
+                        stage: "FOG NARRATIVE",
+                        type: "descriptive",
+                        narrative
+                    });
+                    setFogCompletedState();
+                }
+            },
+
+            openModal: (id) => {
+                document.getElementById(`modal-${id}`).classList.add("active");
+                if (id === "fog") {
+                    UI.ensureFogHint();
+                    loadFogStateFromStorage();
+                    UI.renderFogSpread();
+                }
+                if (id === "fog" && !window.DB.fog.currentSpread && !window.fogDrawnToday) {
+                    UI.drawFogSpread();
+                }
+            },
+
+            closeModal: (id) => {
+                document.getElementById(id).classList.remove("active");
+            },
+
+            switchTab: (context, target) => {
+                const modal = document.getElementById(`modal-${context}`);
+                modal.querySelectorAll(".toggle-pill").forEach((pill) => pill.classList.remove("active"));
+                modal.querySelector(`.toggle-pill[data-target="${target}"]`).classList.add("active");
+                modal.querySelectorAll(".obs-container").forEach((container) => container.classList.add("hidden"));
+                document.getElementById(`${context}-tab-${target}`).classList.remove("hidden");
+            }
+        };
+
+        window.addEventListener("load", window.UI.init);
+    </script>
+</body>
+</html>

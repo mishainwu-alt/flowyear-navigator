@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlowYear | Identity</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;500&family=Playfair+Display:wght@400;600&family=Inter:wght@300;400&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --ocean-depth: #001524;
+            --ocean-surface: #0f364d; 
+            --text-primary: #E0E6ED; 
+            --text-secondary: #94A3B8; 
+            --accent-gold: #C5A059; 
+            --input-bg: rgba(6, 35, 53, 0.3); 
+            --border-line: rgba(148, 163, 184, 0.15);
+        }
+        body { 
+            background-color: var(--ocean-depth);
+            background: radial-gradient(circle at 50% 120%, var(--ocean-surface) 0%, var(--ocean-depth) 80%); 
+            color: var(--text-primary); 
+            font-family: 'Inter', sans-serif; 
+            min-height: 100vh; 
+            margin: 0; 
+            display: flex;
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center; 
+            overflow: hidden; 
+            position: relative;
+        }
+        .noise-overlay { 
+            position: absolute; inset: 0; z-index: -1; opacity: 0.04; pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+        .container { 
+            width: 100%; max-width: 420px; padding: 40px 30px; text-align: center;
+            z-index: 10; animation: fadeIn 1.5s cubic-bezier(0.2, 0.8, 0.2, 1); 
+            display: flex; flex-direction: column; justify-content: center;
+        }
+        .logo { 
+            font-family: 'Playfair Display', serif; font-size: 2.2rem; letter-spacing: 0.15em; color: var(--text-primary);
+            margin-bottom: 10px; text-shadow: 0 0 30px rgba(224, 230, 237, 0.15);
+        }
+        .instruction { 
+            font-family: 'Noto Serif TC', serif; font-size: 0.85rem; color: var(--text-secondary);
+            margin-bottom: 50px; font-weight: 300; letter-spacing: 0.1em; opacity: 0.7; 
+        }
+        .input-group { margin-bottom: 25px; text-align: left; position: relative; }
+        .input-label { 
+            display: flex; align-items: center; gap: 8px;
+            font-size: 0.6rem; color: var(--accent-gold); letter-spacing: 0.2em; margin-bottom: 10px; text-transform: uppercase; opacity: 0.9;
+        }
+        .icon-svg { width: 12px; height: 12px; fill: var(--accent-gold); opacity: 0.8; }
+        .fy-input { 
+            width: 100%; background: var(--input-bg); border: 1px solid rgba(255,255,255,0.03);
+            border-bottom: 1px solid var(--border-line); color: var(--text-primary); padding: 12px 15px; 
+            font-size: 0.95rem; font-family: 'Inter', sans-serif; letter-spacing: 0.05em; transition: all 0.4s ease;
+            border-radius: 2px; box-sizing: border-box;
+        }
+        input[type="date"],
+        input[type="time"] {
+            color-scheme: dark;
+        }
+        .fy-input:focus { 
+            outline: none; border-color: rgba(197, 160, 89, 0.5);
+            background: rgba(15, 54, 77, 0.6); box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+        }
+        .fy-input::placeholder { color: rgba(148, 163, 184, 0.2); font-weight: 300; font-size: 0.85rem; }
+        .row { display: flex; gap: 15px; } .col { flex: 1; }
+        
+        .wave-btn { 
+            margin-top: 45px; width: 100%; height: 50px; background: transparent;
+            border: 1px solid rgba(197, 160, 89, 0.15); color: var(--accent-gold); font-size: 0.75rem; 
+            letter-spacing: 0.3em; cursor: pointer; position: relative; overflow: hidden;
+            font-family: 'Inter', sans-serif; transition: all 0.5s ease; z-index: 1; border-radius: 2px;
+        }
+        .wave-fill { 
+            position: absolute; bottom: 0; left: 0; width: 100%; height: 0%;
+            background: rgba(197, 160, 89, 0.15); transition: height 0.4s ease-out; z-index: -1;
+        }
+        .wave-btn:hover { 
+            border-color: var(--accent-gold); color: #fff;
+            box-shadow: 0 0 30px rgba(197, 160, 89, 0.15); letter-spacing: 0.4em;
+        }
+        .wave-btn:hover .wave-fill { height: 100%; }
+        
+        .fy-footer { 
+            padding: 30px 0; width: 100%; text-align: center; 
+            border-top: 1px solid rgba(255,255,255,0.02); font-size: 0.65rem; color: var(--text-secondary); opacity: 0.5; letter-spacing: 0.05em;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+    </style>
+</head>
+<body>
+    <div class="noise-overlay"></div>
+    <div class="container">
+        <div class="logo">FlowYear</div>
+        <div class="instruction">校準您的觀測座標</div>
+        
+        <div class="input-group">
+            <label class="input-label"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>CREW // 船員姓名</label>
+            <input type="text" id="u-name" class="fy-input" placeholder="Name" autocomplete="off">
+        </div>
+        
+        <div class="input-group">
+            <label class="input-label"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>CHART // 出生地點</label>
+            <input type="text" id="u-loc" class="fy-input" placeholder="City, Country" autocomplete="off">
+        </div>
+        
+        <div class="row">
+            <div class="col input-group">
+                <label class="input-label"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M19 3h-1V1h-2v2H8V1H6v2H5c-1.11 0-1.99.9-1.99 2L3 19c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm0 16H5V8h14v11z"/></svg>DATE // 日期</label>
+                <input type="date" id="u-date" class="fy-input">
+            </div>
+            <div class="col input-group">
+                <label class="input-label"><svg class="icon-svg" viewBox="0 0 24 24"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>TIME // 時間</label>
+                <input type="time" id="u-time" class="fy-input">
+            </div>
+        </div>
+        
+        <button class="wave-btn" id="start-btn" onclick="initializeSession()">
+            <div class="wave-fill"></div><span id="btn-text">INITIALIZE OBSERVATION</span>
+        </button>
+    </div>
+
+    <footer class="fy-footer">
+        <div>FlowYear powered by 小Ge、阿知、Min. H. Wu</div>
+    </footer>
+
+<script>
+    function initializeSession() {
+        // 1. 收集資料
+        const userData = {
+            name: document.getElementById('u-name').value || 'Traveler',
+            location: document.getElementById('u-loc').value,
+            date: document.getElementById('u-date').value,
+            time: document.getElementById('u-time').value
+        };
+
+        // 2. 存入 LocalStorage
+        localStorage.setItem('flowYear_user', JSON.stringify(userData));
+
+        // 3. 跳轉至 Dashboard
+        // (在實際檔案準備好前，這裡只會改變 URL，請確保 dashboard.html 存在)
+        window.location.href = 'dashboard.html';
+    }
+</script>
+</body>
+</html>

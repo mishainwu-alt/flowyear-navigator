@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlowYear | The Gate</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Playfair+Display:ital,wght@0,400;0,600;1,400&family=Inter:wght@300&display=swap" rel="stylesheet">
+    <style>
+        :root { --deep-void: #020c1b; --ocean-blue: #0a192f; --starlight: #E6F1FF; --gold-accent: #C5A059; }
+        body { background-color: var(--deep-void); color: var(--starlight); font-family: 'Inter', sans-serif; height: 100vh; margin: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; position: relative; }
+        .ambient-bg { position: absolute; inset: 0; z-index: -2; background: radial-gradient(circle at 50% 120%, #112240 0%, #020c1b 70%); animation: tide 10s ease-in-out infinite alternate; }
+        .noise-overlay { position: absolute; inset: 0; z-index: -1; opacity: 0.03; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E"); pointer-events: none; }
+        .container { text-align: center; z-index: 10; display: flex; flex-direction: column; align-items: center; gap: 2rem; }
+        .logo { font-family: 'Playfair Display', serif; font-size: 3.5rem; letter-spacing: 0.15em; background: linear-gradient(135deg, #fff 0%, #a5b4fc 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; opacity: 0; animation: fadeUp 1.8s forwards 0.3s; }
+        .subtitle { font-family: 'Cinzel', serif; font-size: 0.65rem; letter-spacing: 0.5em; color: var(--gold-accent); opacity: 0; animation: fadeUp 1.8s forwards 0.8s; position: relative; padding-bottom: 10px; }
+        .subtitle::after { content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 30px; height: 1px; background: var(--gold-accent); opacity: 0.5; }
+        .gate-btn { margin-top: 30px; padding: 18px 45px; background: transparent; border: 1px solid rgba(255,255,255,0.1); color: var(--starlight); font-family: 'Inter', sans-serif; font-size: 0.75rem; letter-spacing: 0.3em; cursor: pointer; transition: all 0.6s; opacity: 0; animation: fadeUp 1.8s forwards 1.5s; border-radius: 2px; }
+        .gate-btn:hover { border-color: var(--gold-accent); color: var(--gold-accent); background: rgba(197, 160, 89, 0.03); transform: translateY(-2px); }
+        @keyframes tide { 0% { opacity: 0.8; transform: scale(1); } 100% { opacity: 1; transform: scale(1.05); } }
+        @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); filter: blur(5px); } to { opacity: 1; transform: translateY(0); filter: blur(0); } }
+        @keyframes fadeOut { to { opacity: 0; filter: blur(10px); transform: scale(0.95); } }
+    </style>
+</head>
+<body>
+    <div class="ambient-bg"></div>
+    <div class="noise-overlay"></div>
+    <div class="container">
+        <div class="logo">FlowYear</div>
+        <div class="subtitle">Time Observation V5.5</div>
+        <button id="main-btn" class="gate-btn" onclick="checkAndEnter()">INITIALIZING...</button>
+    </div>
+    <script>
+        function checkAndEnter() {
+            const btn = document.getElementById('main-btn');
+            // 修正：檢查使用者身分 flowYear_user
+            const userData = localStorage.getItem('flowYear_user');
+            
+            btn.style.borderColor = 'transparent'; btn.style.color = 'rgba(255,255,255,0.5)'; btn.innerText = "ACCESSING...";
+            if (userData) { transitionTo('dashboard.html'); } 
+            else { transitionTo('identity.html'); }
+        }
+        function transitionTo(url) {
+            document.body.style.animation = "fadeOut 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) forwards";
+            setTimeout(() => { window.location.href = url; }, 1000);
+        }
+        window.onload = () => {
+            const userData = localStorage.getItem('flowYear_user');
+            const btn = document.getElementById('main-btn');
+            setTimeout(() => {
+                if(userData) { btn.innerText = "ENTER SANCTUARY"; } 
+                else { btn.innerText = "BEGIN JOURNEY"; btn.style.borderColor = "rgba(197, 160, 89, 0.4)"; }
+            }, 1600);
+        };
+    </script>
+</body>
+</html>
